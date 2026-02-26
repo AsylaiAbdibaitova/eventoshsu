@@ -4,7 +4,7 @@ from django.core.validators import RegexValidator
 
 
 kg_phone_validator = RegexValidator(
-    regex=r'^\+996(5[0-9]{2}|7[0-9]{2}|9[0-9]{2})\d{4,6}$',  # regex= бир жолу гана
+    regex=r'^\+996(5[0-9]{2}|7[0-9]{2}|9[0-9]{2})\d{4,6}$',
     message="Телефон номери туура эмес. Формат: +996700123456"
 )
 
@@ -56,7 +56,9 @@ class Student(models.Model):
     # Кызыгуулар (тегделер сыяктуу)
     interests = models.CharField(max_length=255, blank=True, null=True, help_text="Үтүр менен бөлүңүз")
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    # УБАКЫТ ТАЛААЛАРЫ (ОҢДОЛДУ)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Түзүлгөн убакыт")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Өзгөртүлгөн убакыт")  # ЖАҢЫ!
 
     @property
     def interests_list(self):
@@ -70,7 +72,7 @@ class Student(models.Model):
         """Профиль канча пайызга толтурулганын эсептөө"""
         fields = [self.full_name, self.faculty, self.course, self.phone, self.avatar]
         filled = [f for f in fields if f]
-        return int((len(filled) / len(fields)) * 100)
+        return int((len(filled) / len(fields)) * 100) if fields else 0
     
     @property
     def social_media_count(self):
@@ -83,6 +85,11 @@ class Student(models.Model):
 
     def __str__(self):
         return self.full_name or self.user.username
+    
+    class Meta:
+        verbose_name = "Студент"
+        verbose_name_plural = "Студенттер"
+        ordering = ['-created_at']
 
 
 class Certificate(models.Model):
