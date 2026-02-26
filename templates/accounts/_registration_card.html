@@ -1,0 +1,55 @@
+{% load static %}
+<!-- Registration card partial -->
+<div class="d-flex align-items-start gap-3 p-3 mb-2 fade-in"
+    style="background:var(--color-gray-50);border-radius:var(--radius-xl);position:relative;">
+
+    <!-- Icon / Image -->
+    {% if reg.event.image %}
+    <img src="{{ reg.event.image.url }}" alt="{{ reg.event.title }}"
+        style="width:72px;height:72px;border-radius:var(--radius-lg);object-fit:cover;flex-shrink:0;">
+    {% else %}
+    <div style="width:72px;height:72px;border-radius:var(--radius-lg);background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:white;font-size:1.75rem;flex-shrink:0;">
+        🎯
+    </div>
+    {% endif %}
+
+    <!-- Info -->
+    <div style="flex:1;min-width:0;">
+        <h6 style="font-weight:700;margin-bottom:0.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            {{ reg.event.title }}
+        </h6>
+        <div style="font-size:0.82rem;color:var(--color-gray-500);display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <span><i class="fas fa-calendar me-1"></i>{{ reg.event.date|date:"d.m.Y H:i" }}</span>
+            <span><i class="fas fa-map-marker-alt me-1"></i>{{ reg.event.location|truncatechars:22 }}</span>
+        </div>
+        <div class="mt-2 d-flex flex-wrap gap-2">
+            <a href="{% url 'event_detail' reg.event.id %}"
+                class="btn-modern btn-outline-modern" style="font-size:0.78rem;padding:0.3rem 0.7rem;">
+                <i class="fas fa-eye me-1"></i> Деталдар
+            </a>
+            <a href="{% url 'download_ticket_qr' reg.id %}"
+                class="btn-modern" style="font-size:0.78rem;padding:0.3rem 0.7rem;background:var(--gradient-accent);color:white;">
+                <i class="fas fa-qrcode me-1"></i> QR Тикет
+            </a>
+            {% if active %}
+            <form method="post" action="{% url 'cancel_registration' reg.id %}"
+                onsubmit="return confirm('Катталуунузду жокко чыгаруunu каалайсызбы?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-modern"
+                    style="font-size:0.78rem;padding:0.3rem 0.7rem;background:hsl(0,85%,97%);color:var(--color-danger);border:1px solid hsl(0,85%,85%);">
+                    <i class="fas fa-times me-1"></i> Жокко чыгаруу
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status badge -->
+    <div style="flex-shrink:0;">
+        {% if active %}
+        <span class="badge-modern badge-success" style="font-size:0.72rem;">✓ Катталды</span>
+        {% else %}
+        <span class="badge-modern badge-archive" style="font-size:0.72rem;">Өтүп кетти</span>
+        {% endif %}
+    </div>
+</div>

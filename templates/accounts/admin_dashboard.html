@@ -1,0 +1,12 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Админ панель</h2>
+
+    <a href="/admin/" class="btn btn-primary">Django Admin</a>
+    <a href="{% url 'logout' %}" class="btn btn-danger">Чыгуу</a>
+</div>
+{% endblock %}

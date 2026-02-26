@@ -1,0 +1,1132 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Башкы панел - {{ student.full_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ROOT VARIABLES ===== */
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a56d4;
+        --secondary: #3f37c9;
+        --accent: #f72585;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #f94144;
+        --dark: #1e1e2f;
+        --light: #f8f9fa;
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f72585 100%);
+        --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+        --shadow-md: 0 10px 25px rgba(0,0,0,0.1);
+        --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+        --shadow-hover: 0 30px 50px rgba(67, 97, 238, 0.2);
+        --radius-sm: 10px;
+        --radius-md: 15px;
+        --radius-lg: 25px;
+        --radius-xl: 35px;
+        --radius-full: 50px;
+        --font-display: 'Montserrat', sans-serif;
+        --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+    }
+
+    /* Profile Header */
+    .profile-header {
+        background: var(--gradient-hero);
+        padding: 2rem 1.5rem;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .profile-avatar {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+
+    .profile-avatar img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255,255,255,0.5);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+
+    .profile-avatar img:hover {
+        transform: scale(1.05);
+        border-color: white;
+    }
+
+    .avatar-placeholder {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0 auto 1rem;
+        border: 4px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(5px);
+    }
+
+    /* Info Items */
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem;
+        background: var(--gray-100);
+        border-radius: var(--radius-md);
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        transform: translateX(5px);
+        background: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .info-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1rem;
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-content .label {
+        font-size: 0.7rem;
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-content .value {
+        font-weight: 600;
+        color: var(--dark);
+        font-size: 0.95rem;
+    }
+
+    /* Social Icons */
+    .social-icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .social-icon-circle:hover {
+        transform: translateY(-8px) scale(1.15);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.3) !important;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    /* Profile Edit Highlight */
+    .profile-edit-highlight {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        border: 2px dashed var(--primary);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        transition: all 0.3s ease;
+        animation: glow 2s infinite;
+    }
+
+    .profile-edit-highlight:hover {
+        transform: scale(1.02);
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.15), rgba(247, 37, 133, 0.15));
+    }
+
+    @keyframes glow {
+        0%, 100% { box-shadow: 0 0 5px var(--primary); }
+        50% { box-shadow: 0 0 20px var(--primary), 0 0 30px var(--accent); }
+    }
+
+    .pulse-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    /* Stats Cards */
+    .stats-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-200);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .stats-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stats-card i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stats-card .counter {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--dark);
+        line-height: 1;
+        margin-bottom: 0.3rem;
+    }
+
+    /* Progress Bars */
+    .progress {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--gray-200);
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        background: var(--gradient-primary);
+        border-radius: 3px;
+    }
+
+    .progress-bar.bg-success {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .progress-bar.bg-warning {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    /* Event Items */
+    .event-item {
+        background: var(--gray-100);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .event-item:hover {
+        background: white;
+        border-color: var(--primary);
+        transform: translateX(5px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .event-item h6 {
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .event-item .text-muted i {
+        color: var(--primary);
+    }
+
+    /* Certificate Items */
+    .certificate-item {
+        background: var(--gray-100);
+        border-radius: var(--radius-md);
+        padding: 0.8rem;
+        transition: all 0.3s ease;
+    }
+
+    .certificate-item:hover {
+        background: white;
+        box-shadow: var(--shadow-sm);
+        transform: translateX(3px);
+    }
+
+    /* Activity Bars */
+    .weekly-activity {
+        padding: 1rem 0;
+    }
+
+    .activity-bar {
+        transition: all 0.3s ease;
+    }
+
+    .activity-bar:hover {
+        opacity: 0.8;
+        transform: scaleY(1.1);
+    }
+
+    /* Tabs */
+    .dash-tab {
+        transition: all 0.3s ease;
+        font-weight: 600;
+        position: relative;
+    }
+
+    .dash-tab:hover {
+        background: var(--gray-100);
+    }
+
+    .dash-tab.active {
+        color: var(--primary) !important;
+        border-bottom: 2px solid var(--primary) !important;
+    }
+
+    /* Badges */
+    .badge-modern {
+        padding: 0.4rem 0.8rem;
+        border-radius: var(--radius-full);
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .badge-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .badge-archive {
+        background: rgba(107, 114, 128, 0.1);
+        color: #6b7280;
+    }
+
+    /* Buttons */
+    .btn-modern {
+        padding: 0.6rem 1rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary-modern {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-outline-modern {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-outline-modern:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Glass Card */
+    .glass-card {
+        background: white;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.5);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* Circular Progress */
+    .circular-chart {
+        width: 50px;
+        height: 50px;
+    }
+
+    .circular-chart path:first-child {
+        stroke: var(--gray-200);
+    }
+
+    .circular-chart path:last-child {
+        stroke: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-card .counter {
+            font-size: 1.5rem;
+        }
+        
+        .stats-card i {
+            font-size: 1.5rem;
+        }
+        
+        .profile-header h4 {
+            font-size: 1.3rem;
+        }
+        
+        .event-item .d-flex {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ═══ ЖАКЫНКЫ ИШ-ЧАРА ЭСКЕРТҮҮСҮ ═══ -->
+    {% if upcoming_soon %}
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-bell fa-lg"></i>
+            <div>
+                <strong>Эскертүү!</strong>
+                {% with upcoming_soon.0 as next_event %}
+                "{{ next_event.event.title }}" иш-чарасы
+                {% if next_event.event.date == today %}
+                <strong>бүгүн</strong>
+                {% else %}
+                <strong>эртең</strong>
+                {% endif %}
+                саат {{ next_event.event.date|date:"H:i" }}-дө башталат.
+                {% endwith %}
+            </div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ═══ ТЕЗ ТОЛТУРУУ ПРОГРЕССИ ═══ -->
+    {% if profile_completion < 100 %} 
+    <div class="glass-card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="position-relative">
+                <svg width="50" height="50" viewBox="0 0 36 36" class="circular-chart">
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
+                        stroke="#e9ecef" stroke-width="3" />
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
+                        stroke="#667eea" stroke-width="3" stroke-dasharray="{{ profile_completion }}, 100" />
+                </svg>
+                <span class="position-absolute top-50 start-50 translate-middle fw-bold small">
+                    {{ profile_completion }}%
+                </span>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="mb-1">Профилиңизди толуктаңыз</h6>
+                <p class="small text-muted mb-2">{{ profile_completion }}% толтурулду</p>
+                <div class="progress">
+                    <div class="progress-bar" style="width:{{ profile_completion }}%"></div>
+                </div>
+                {% if profile_completion < 50 %} 
+                <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-primary mt-2 rounded-pill">
+                    <i class="fas fa-arrow-right me-1"></i> Толуктоо
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- ═══ LEFT: Profile Card ═══ -->
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="glass-card p-0 mb-4 position-relative">
+                <!-- Top Badge -->
+                {% if student.is_top %}
+                <div class="position-absolute top-0 start-0 m-3 z-1">
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 shadow">
+                        <i class="fas fa-crown me-1"></i> ТОП СТУДЕНТ
+                    </span>
+                </div>
+                {% endif %}
+
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    {% if student.avatar %}
+                    <div class="profile-avatar">
+                        <img src="{{ student.avatar.url }}" alt="avatar">
+                    </div>
+                    {% else %}
+                    <div class="avatar-placeholder">
+                        {{ student.full_name|first|upper }}
+                    </div>
+                    {% endif %}
+                    
+                    <h4 style="font-family: var(--font-display); font-weight: 800; margin-bottom: 0.25rem;">
+                        {{ student.full_name }}
+                    </h4>
+                    <p style="opacity:0.85; font-size:0.9rem;">@{{ user.username }}</p>
+
+                    <!-- Level & XP -->
+                    <div class="mt-3">
+                        <div class="d-flex align-items-center justify-content-center gap-1 mb-2">
+                            <span class="badge bg-white text-dark rounded-pill px-3 py-1">
+                                <i class="fas fa-star text-warning me-1"></i>Деңгээл {{ student.level|default:1 }}
+                            </span>
+                        </div>
+                        <div class="progress mx-3" style="height: 4px; background: rgba(255,255,255,0.3);">
+                            <div class="progress-bar bg-warning" style="width: {{ exp_percent|default:0 }}%;"></div>
+                        </div>
+                        <small class="text-white-50 mt-1 d-block">
+                            {{ student.exp|default:0 }}/{{ next_level_exp|default:1000 }} XP
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Profile Body -->
+                <div class="p-3">
+                    <!-- Info Rows -->
+                    {% if student.faculty %}
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="label">Факультет</div>
+                            <div class="value">{{ student.faculty }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if student.course %}
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="label">Курс</div>
+                            <div class="value">{{ student.course }}-курс</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if student.phone %}
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="label">Телефон</div>
+                            <div class="value">{{ student.phone }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if user.email %}
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="label">Email</div>
+                            <div class="value">{{ user.email }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Interests -->
+                    {% if student.interests %}
+                    <div class="mt-3">
+                        <small class="text-muted d-block mb-2">
+                            <i class="fas fa-tags me-1"></i>Кызыгуулар:
+                        </small>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for interest in student.interests_list %}
+                            <span class="badge bg-light text-dark p-2 rounded-pill">
+                                <i class="fas fa-{{ interest.icon|default:'tag' }} me-1 text-primary"></i>
+                                {{ interest.name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Social Links -->
+                    <div class="mt-4">
+                        <small class="text-muted d-block mb-3">
+                            <i class="fas fa-share-alt me-1"></i>Социалдык тармактар:
+                        </small>
+                        <div class="d-flex flex-wrap gap-2 justify-content-center">
+                            {% if student.telegram %}
+                            <a href="{{ student.telegram }}" target="_blank" class="text-decoration-none" title="Telegram">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #0088cc, #005f8c);">
+                                    <i class="fab fa-telegram-plane fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.instagram %}
+                            <a href="{{ student.instagram }}" target="_blank" class="text-decoration-none" title="Instagram">
+                                <div class="social-icon-circle" style="background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);">
+                                    <i class="fab fa-instagram fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.linkedin %}
+                            <a href="{{ student.linkedin }}" target="_blank" class="text-decoration-none" title="LinkedIn">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #0077b5, #005582);">
+                                    <i class="fab fa-linkedin-in fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.github %}
+                            <a href="{{ student.github }}" target="_blank" class="text-decoration-none" title="GitHub">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #333, #24292e);">
+                                    <i class="fab fa-github fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.facebook %}
+                            <a href="{{ student.facebook }}" target="_blank" class="text-decoration-none" title="Facebook">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #1877f2, #0d5ab9);">
+                                    <i class="fab fa-facebook-f fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.youtube %}
+                            <a href="{{ student.youtube }}" target="_blank" class="text-decoration-none" title="YouTube">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #ff0000, #cc0000);">
+                                    <i class="fab fa-youtube fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.tiktok %}
+                            <a href="{{ student.tiktok }}" target="_blank" class="text-decoration-none" title="TikTok">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #000000, #25f4ee);">
+                                    <i class="fab fa-tiktok fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                            
+                            {% if student.whatsapp %}
+                            <a href="https://wa.me/{{ student.whatsapp }}" target="_blank" class="text-decoration-none" title="WhatsApp">
+                                <div class="social-icon-circle" style="background: linear-gradient(145deg, #25D366, #128C7E);">
+                                    <i class="fab fa-whatsapp fa-2x" style="color: white;"></i>
+                                </div>
+                            </a>
+                            {% endif %}
+                        </div>
+                        
+                        {% if not student.telegram and not student.instagram and not student.linkedin and not student.github and not student.facebook and not student.youtube and not student.tiktok and not student.whatsapp %}
+                        <div class="text-center py-3 text-muted">
+                            <i class="fas fa-share-alt fa-3x mb-2 opacity-25"></i>
+                            <p class="mb-2">Социалдык тармактар жок</p>
+                            <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                <i class="fas fa-plus me-1"></i> Кошуу
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Profile Edit Highlight -->
+                    <div class="profile-edit-highlight mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="flex-shrink-0">
+                                <div class="pulse-icon">
+                                    <i class="fas fa-user-edit fa-2x" style="color: white;"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1 fw-bold" style="color: var(--primary);">Профилди өзгөртүү</h5>
+                                <p class="small text-muted mb-2">Жеке маалыматтарды жана социалдык тармактарды кошуңуз</p>
+                                <a href="{% url 'profile_edit' %}" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">
+                                    <i class="fas fa-edit me-2"></i> Өзгөртүү
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'change_password' %}" class="btn-modern btn-outline-modern">
+                            <i class="fas fa-lock me-1"></i> Пароль өзгөртүү
+                        </a>
+                        <form method="post" action="{% url 'account_logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-modern w-100" style="background: var(--gray-100); color: var(--gray-600); border: none;">
+                                <i class="fas fa-sign-out-alt me-1"></i> Чыгуу
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+
+            <!-- Certificates -->
+            <div class="glass-card p-3 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="fas fa-award text-warning fa-lg"></i>
+                    <h5 class="mb-0" style="font-size:1.1rem;">Грамоталар</h5>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill ms-auto" onclick="openCertificateModal()">
+                        <i class="fas fa-plus me-1"></i> Кошуу
+                    </button>
+                </div>
+
+                {% if certificates %}
+                {% for cert in certificates|slice:":5" %}
+                <div class="certificate-item d-flex align-items-center gap-3 mb-2">
+                    <div class="flex-shrink-0">
+                        {% if cert.certificate_type == 'diploma' %}
+                        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+                        {% elif cert.certificate_type == 'certificate' %}
+                        <i class="fas fa-certificate fa-2x text-warning"></i>
+                        {% else %}
+                        <i class="fas fa-medal fa-2x text-success"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold small">{{ cert.title }}</div>
+                        <div class="d-flex gap-2 small text-muted">
+                            <span><i class="far fa-calendar me-1"></i>{{ cert.date|date:"d.m.Y" }}</span>
+                            <span><i class="far fa-building me-1"></i>{{ cert.organization|truncatechars:15 }}</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <a href="{{ cert.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-circle"
+                            style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if certificates_count > 5 %}
+                <div class="text-center mt-2">
+                    <a href="{% url 'certificate_list' %}" class="btn btn-link btn-sm">
+                        Бардыгын көрүү ({{ certificates_count }})
+                    </a>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-3 text-muted">
+                    <i class="fas fa-award fa-3x mb-2 opacity-25"></i>
+                    <p class="small mb-0">Грамоталар жок</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Weekly Activity -->
+            <div class="glass-card p-3">
+                <h6 class="mb-3"><i class="fas fa-chart-line me-2 text-primary"></i>Апталык активдүүлүк</h6>
+                <div class="weekly-activity">
+                    <div class="d-flex justify-content-between align-items-end" style="height:80px;">
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:40px; width:20px;"></div>
+                            <small class="text-muted">Дүй</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:60px; width:20px;"></div>
+                            <small class="text-muted">Шей</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:30px; width:20px;"></div>
+                            <small class="text-muted">Шар</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:70px; width:20px;"></div>
+                            <small class="text-muted">Бей</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:50px; width:20px;"></div>
+                            <small class="text-muted">Жум</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:80px; width:20px;"></div>
+                            <small class="text-muted">Ише</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="activity-bar bg-primary" style="height:20px; width:20px;"></div>
+                            <small class="text-muted">Жек</small>
+                        </div>
+                    </div>
+                    <p class="small text-muted text-center mt-2">
+                        <i class="fas fa-arrow-up text-success me-1"></i>Өткөн аптага 25% көп
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ RIGHT: Dashboard Content ═══ -->
+        <div class="col-lg-8">
+            <!-- Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <i class="fas fa-calendar-check text-primary"></i>
+                        <div class="counter">{{ total_reg }}</div>
+                        <p class="small text-muted mb-0">Жалпы катталуу</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <i class="fas fa-clock text-success"></i>
+                        <div class="counter">{{ upcoming_count }}</div>
+                        <p class="small text-muted mb-0">Алдыда</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <i class="fas fa-history text-secondary"></i>
+                        <div class="counter">{{ past_count }}</div>
+                        <p class="small text-muted mb-0">Өткөн</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <i class="fas fa-trophy text-warning"></i>
+                        <div class="counter">{{ achievements_count|default:0 }}</div>
+                        <p class="small text-muted mb-0">Жетишкендик</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bars -->
+            <div class="glass-card p-3 mb-3">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small"><i class="fas fa-check-circle text-success me-1"></i>Бүткөн</span>
+                            <span class="small fw-bold">{{ past_count }}/{{ total_reg }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" 
+                                 style="width:{% if total_reg > 0 %}{% widthratio past_count total_reg 100 %}{% else %}0{% endif %}%;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small"><i class="fas fa-clock text-warning me-1"></i>Алдыдагы</span>
+                            <span class="small fw-bold">{{ upcoming_count }}/{{ total_reg }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" 
+                                 style="width:{% if total_reg > 0 %}{% widthratio upcoming_count total_reg 100 %}{% else %}0{% endif %}%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Register -->
+            <div class="glass-card p-3 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-bolt text-warning fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Тез катталуу</h6>
+                        <p class="small text-muted mb-2">Акыркы иш-чараларга тез катталыңыз</p>
+                    </div>
+                    <a href="{% url 'home' %}" class="btn btn-primary rounded-pill">
+                        <i class="fas fa-arrow-right me-1"></i> Өтүү
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="glass-card p-3 mb-3">
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" placeholder="Иш-чара издөө..."
+                                id="eventSearch" style="background:transparent;">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="eventType" style="background:transparent;">
+                            <option value="all">Бардык түрлөр</option>
+                            <option value="conference">Конференция</option>
+                            <option value="seminar">Семинар</option>
+                            <option value="workshop">Мастер-класс</option>
+                            <option value="hackathon">Хакатон</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" onclick="applyFilters()">
+                            <i class="fas fa-filter me-1"></i> Фильтр
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="glass-card p-0">
+                <div class="d-flex border-bottom">
+                    <button class="dash-tab active flex-fill p-3" data-tab="upcoming">
+                        <i class="fas fa-calendar-check me-1"></i> Алдыдагылар ({{ upcoming_count }})
+                    </button>
+                    <button class="dash-tab flex-fill p-3" data-tab="past">
+                        <i class="fas fa-history me-1"></i> Өткөндөр ({{ past_count }})
+                    </button>
+                </div>
+
+                <!-- Upcoming -->
+                <div class="tab-content p-3" id="tab-upcoming">
+                    {% if upcoming %}
+                    {% for reg in upcoming %}
+                    <div class="event-item mb-2" data-category="{{ reg.event.category }}" data-title="{{ reg.event.title|lower }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6>{{ reg.event.title }}</h6>
+                                <div class="d-flex gap-3 small text-muted">
+                                    <span><i class="fas fa-calendar me-1"></i>{{ reg.event.date|date:"d.m.Y" }}</span>
+                                    <span><i class="fas fa-clock me-1"></i>{{ reg.event.date|date:"H:i" }}</span>
+                                    <span><i class="fas fa-map-marker me-1"></i>{{ reg.event.location|default:"Көрсөтүлө элек" }}</span>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-2">
+                                <span class="badge badge-success">
+                                    <i class="fas fa-check-circle me-1"></i> Катталган
+                                </span>
+                                <form method="post" action="{% url 'registration_cancel' reg.id %}"
+                                    onsubmit="return confirm('Катталууну жокко чыгаруу?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="fas fa-times me-1"></i> Баш тартуу
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-calendar-plus fa-3x mb-3 opacity-25"></i>
+                        <p class="mb-3">Алдыда иш-чара жок</p>
+                        <a href="{% url 'home' %}" class="btn btn-primary rounded-pill">
+                            <i class="fas fa-search me-2"></i>Иш-чараларды кароо
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Past -->
+                <div class="tab-content d-none p-3" id="tab-past">
+                    {% if past %}
+                    {% for reg in past %}
+                    <div class="event-item mb-2" data-category="{{ reg.event.category }}" data-title="{{ reg.event.title|lower }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6>{{ reg.event.title }}</h6>
+                                <div class="d-flex gap-3 small text-muted">
+                                    <span><i class="fas fa-calendar me-1"></i>{{ reg.event.date|date:"d.m.Y" }}</span>
+                                    <span><i class="fas fa-clock me-1"></i>{{ reg.event.date|date:"H:i" }}</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-archive">
+                                <i class="fas fa-check-circle me-1"></i> Өткөн
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-history fa-3x mb-3 opacity-25"></i>
+                        <p>Өткөн иш-чаралар жок</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate Modal -->
+<div class="modal fade" id="certificateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content glass-card">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="fas fa-award text-warning me-2"></i>Грамота кошуу</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" enctype="multipart/form-data" action="{% url 'add_certificate' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Аталышы</label>
+                        <input type="text" name="title" class="form-control" placeholder="Мисалы: Хакатон 2024" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Уюм</label>
+                        <input type="text" name="organization" class="form-control" placeholder="Уюмдун аталышы" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Тиби</label>
+                        <select name="certificate_type" class="form-select" required>
+                            <option value="certificate">Сертификат</option>
+                            <option value="diploma">Диплом</option>
+                            <option value="gramota">Грамота</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Файл</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Кошумча</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Кошумча маалымат"></textarea>
+                    </div>
+                    <div class="modal-footer border-0 px-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Жокко чыгаруу</button>
+                        <button type="submit" class="btn btn-primary">Сактоо</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Certificate Modal
+    function openCertificateModal() {
+        var modal = new bootstrap.Modal(document.getElementById('certificateModal'));
+        modal.show();
+    }
+
+    // Filter Events
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('eventSearch');
+        const filterSelect = document.getElementById('eventType');
+        const eventItems = document.querySelectorAll('.event-item');
+
+        function filterEvents() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const filterValue = filterSelect.value;
+
+            eventItems.forEach(item => {
+                const title = item.dataset.title || '';
+                const category = item.dataset.category || '';
+
+                let matchesSearch = !searchTerm || title.includes(searchTerm);
+                let matchesFilter = filterValue === 'all' || category === filterValue;
+
+                item.style.display = matchesSearch && matchesFilter ? 'block' : 'none';
+            });
+        }
+
+        window.applyFilters = function () {
+            filterEvents();
+        };
+
+        if (searchInput) searchInput.addEventListener('input', filterEvents);
+        if (filterSelect) filterSelect.addEventListener('change', filterEvents);
+
+        // Tabs
+        document.querySelectorAll('.dash-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                const tabId = this.dataset.tab;
+
+                document.querySelectorAll('.dash-tab').forEach(t => {
+                    t.classList.remove('active');
+                    t.style.borderBottomColor = 'transparent';
+                    t.style.color = 'var(--gray-500)';
+                });
+
+                this.classList.add('active');
+                this.style.borderBottomColor = 'var(--primary)';
+                this.style.color = 'var(--primary)';
+
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('d-none');
+                });
+                document.getElementById('tab-' + tabId).classList.remove('d-none');
+            });
+        });
+    });
+</script>
+{% endblock %}

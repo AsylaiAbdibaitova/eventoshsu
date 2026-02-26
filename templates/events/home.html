@@ -1,0 +1,1976 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ky" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EVENT OSHSU - ОшМУнун иш-чара платформасы</title>
+    <meta name="description"
+        content="ОшМУнун иш-чараларына катталыңыз. Конференциялар, семинарлар, спорттук мелдештер.">
+    <meta name="keywords" content="ОшМУ, иш-чаралар, конференция, семинар, студенттер">
+    <meta name="author" content="ОшМУ">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://event.oshsu.kg/">
+    <meta property="og:title" content="EVENT OSHSU - ОшМУнун иш-чара платформасы">
+    <meta property="og:description"
+        content="ОшМУнун иш-чараларына катталыңыз. Конференциялар, семинарлар, спорттук мелдештер.">
+    <meta property="og:image" content="{% static 'images/og-image.jpg' %}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://event.oshsu.kg/">
+    <meta property="twitter:title" content="EVENT OSHSU - ОшМУнун иш-чара платформасы">
+    <meta property="twitter:description"
+        content="ОшМУнун иш-чараларына катталыңыз. Конференциялар, семинарлар, спорттук мелдештер.">
+    <meta property="twitter:image" content="{% static 'images/og-image.jpg' %}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* ===== ROOT VARIABLES ===== */
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #f94144;
+            --dark: #1e1e2f;
+            --light: #f8f9fa;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --shadow-sm: 0 5px 15px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
+            --shadow-hover: 0 30px 50px rgba(67, 97, 238, 0.2);
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 25px;
+            --radius-full: 50px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #2d3748;
+            overflow-x: hidden;
+            background: #ffffff;
+        }
+
+        /* ===== CUSTOM SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-modern {
+            background: transparent;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .navbar-modern.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 0;
+        }
+
+        .navbar-modern.scrolled .navbar-brand,
+        .navbar-modern.scrolled .nav-link {
+            color: var(--dark) !important;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: -0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand i {
+            color: var(--accent);
+            margin-right: 0.5rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.3s ease;
+            border-radius: var(--radius-full);
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar-modern.scrolled .nav-link:hover {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary) !important;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f72585 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 L0,100 Z" fill="url(%23gradient)"/><defs><linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="white" stop-opacity="0.05"/><stop offset="100%" stop-color="white" stop-opacity="0"/></linearGradient></defs></svg>');
+            background-size: cover;
+            opacity: 0.5;
+        }
+
+        .hero-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(10px, -10px);
+            }
+
+            50% {
+                transform: translate(-10px, 20px);
+            }
+
+            75% {
+                transform: translate(15px, 5px);
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            padding: 0.5rem 1.5rem;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #fff, #ffd6e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== WAVES ===== */
+        .hero-waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .hero-waves svg {
+            position: absolute;
+            bottom: 0;
+            width: 200%;
+            animation: waveSlide 20s linear infinite;
+        }
+
+        .hero-waves svg:nth-child(2) {
+            animation-duration: 30s;
+            animation-direction: reverse;
+            opacity: 0.5;
+        }
+
+        @keyframes waveSlide {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ===== SCROLL INDICATOR ===== */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            animation: bounce 2s infinite;
+        }
+
+        .mouse {
+            width: 30px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .mouse::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 10px;
+            background: white;
+            border-radius: 2px;
+            animation: scroll 2s infinite;
+        }
+
+        @keyframes scroll {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        /* ===== SECTION HEADERS ===== */
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-eyebrow {
+            display: inline-block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+            padding: 0.5rem 1.5rem;
+            border-radius: var(--radius-full);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .section-title .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: #6c757d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card p {
+            color: #6c757d;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* ===== SEARCH SECTION ===== */
+        .search-section {
+            background: white;
+            padding: 2rem 0;
+            position: sticky;
+            top: 70px;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: white;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-md);
+            padding: 0.5rem;
+        }
+
+        .search-icon {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-icon i {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--radius-full);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+            outline: none;
+        }
+
+        .filter-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--radius-full);
+            background: white;
+            color: #495057;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        /* ===== EVENTS GRID ===== */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .event-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .event-card.hidden {
+            display: none;
+        }
+
+        .event-image {
+            height: 220px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .event-card:hover .event-image img {
+            transform: scale(1.1);
+        }
+
+        .event-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+        }
+
+        .event-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .badge-archive {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+
+        .event-category {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .event-content {
+            padding: 1.5rem;
+        }
+
+        .event-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+            color: var(--dark);
+        }
+
+        .event-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .event-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .event-meta-item i {
+            color: var(--primary);
+            width: 16px;
+        }
+
+        .event-description {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .event-footer {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+            color: white;
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #b5179e);
+            color: white;
+            box-shadow: 0 5px 15px rgba(247, 37, 133, 0.3);
+            flex: 1;
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(247, 37, 133, 0.4);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            flex: 1;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+            flex: 1;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            max-width: 500px;
+            margin: 2rem auto;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* ===== CTA SECTION ===== */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: 5rem 0;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .cta-section h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            color: var(--accent);
+        }
+
+        .btn-outline-white {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-outline-white:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features-section {
+            padding: 5rem 0;
+            background: #f8f9fa;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: #6c757d;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials-section {
+            padding: 5rem 0;
+            background: white;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quote-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-text {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #495057;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .author-info h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .author-info p {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        /* ===== NEWSLETTER ===== */
+        .newsletter-section {
+            padding: 5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .newsletter-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .newsletter-wrapper h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .newsletter-wrapper p {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: 1rem;
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-modern {
+            background: #1a1f2e;
+            color: white;
+            padding: 4rem 0 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h5 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-col ul li a {
+            color: #a0aec0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            text-align: center;
+            color: #a0aec0;
+        }
+
+        /* ===== BACK TO TOP ===== */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+            z-index: 9999;
+        }
+
+        #back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.6);
+        }
+
+        /* ===== LOADING SPINNER ===== */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: inline-block;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 3.5rem;
+            }
+
+            .stats-grid,
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .stats-grid,
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-wrapper {
+                flex-direction: column;
+            }
+
+            .filter-btns {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar navbar-expand-lg navbar-modern" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-calendar-star"></i>
+                EVENT<span style="color: var(--accent);">OSHSU</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#events">
+                            <i class="fas fa-calendar-alt me-1"></i> Иш-чаралар
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">
+                            <i class="fas fa-star me-1"></i> Өзгөчөлүктөр
+                        </a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-user-circle me-1"></i>
+                            {{ user.username|truncatechars:10 }}
+                        </a>
+                    </li>
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin:index' %}">
+                            <i class="fas fa-cog me-1"></i> Админ
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'account_logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link nav-link">
+                                <i class="fas fa-sign-out-alt me-1"></i> Чыгуу
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'account_login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i> Кирүү
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-accent btn-sm" href="{% url 'account_signup' %}">
+                            <i class="fas fa-user-plus me-1"></i> Катталуу
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section" id="home">
+        <!-- Particles -->
+        <div class="hero-particles">
+            {% for i in "123456"|make_list %}
+            <div class="particle"
+                style="width: {{ forloop.counter|add:'10' }}px; height: {{ forloop.counter|add:'10' }}px; top: {{ forloop.counter|add:'10' }}%; left: {{ forloop.counter|add:'20' }}%; animation-delay: {{ forloop.counter|add:'0.5' }}s;">
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-bolt me-2"></i> ЖАҢЫ! 2026
+            </div>
+            <h1 class="hero-title">
+                <span>ОшМУнун</span><br>
+                <span>Иш-чараларына</span><br>
+                <span>Катталыңыз!</span>
+            </h1>
+            <p class="hero-subtitle">
+                Университеттин мыкты иш-чараларына катышып, жаңы тажрыйба алыңыз.
+                Конференциялар, семинарлар, спорттук мелдештер жана башкалар.
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                {% if not user.is_authenticated %}
+                <a href="{% url 'account_signup' %}" class="btn btn-accent btn-lg">
+                    <i class="fas fa-user-plus me-2"></i> Азыр катталуу
+                </a>
+                {% endif %}
+                <a href="#events" class="btn btn-outline-white btn-lg">
+                    <i class="fas fa-calendar-alt me-2"></i> Иш-чараларды көрүү
+                </a>
+            </div>
+
+            <!-- Hero Stats -->
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">{{ total_events|default:"50+" }}</div>
+                    <div class="stat-label">Иш-чаралар</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ total_participants|default:"1000+" }}</div>
+                    <div class="stat-label">Катышуучулар</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ active_events|length|default:"10" }}</div>
+                    <div class="stat-label">Активдүү</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <div class="mouse"></div>
+        </div>
+
+        <!-- Waves -->
+        <div class="hero-waves">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,0 C300,100 900,100 1200,0 L1200,120 L0,120 Z" fill="white" opacity="0.3"></path>
+                <path d="M0,40 C300,140 900,140 1200,40 L1200,120 L0,120 Z" fill="white" opacity="0.5"></path>
+                <path d="M0,80 C300,180 900,180 1200,80 L1200,120 L0,120 Z" fill="white"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ===== STATS SECTION ===== -->
+    <section class="py-5" style="background: #f8f9fa;">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>{{ total_events|default:"0" }}</h3>
+                    <p>Жалпы иш-чара</p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>{{ active_events|length|default:"0" }}</h3>
+                    <p>Активдүү</p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>{{ total_participants|default:"0" }}</h3>
+                    <p>Катталуучулар</p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3>{{ user_registered|default:"0" }}</h3>
+                    <p>Сиздин катталуулар</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SEARCH & FILTER SECTION ===== -->
+    <div class="search-section" id="events">
+        <div class="container">
+            <div class="search-wrapper">
+                <div class="search-icon">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="eventSearch" class="search-input" placeholder="Иш-чара издөө...">
+                </div>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all">
+                        <i class="fas fa-th me-1"></i> Баары
+                    </button>
+                    <button class="filter-btn" data-filter="active">
+                        <i class="fas fa-bolt me-1"></i> Активдүү
+                    </button>
+                    <button class="filter-btn" data-filter="past">
+                        <i class="fas fa-archive me-1"></i> Өткөн
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ACTIVE EVENTS ===== -->
+    <section class="py-5" id="active-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow" data-aos="fade-up">Азыр жеткиликтүү</span>
+                <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">
+                    <span class="gradient-text">Активдүү</span> иш-чаралар
+                </h2>
+                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+                    Убакытты жоготпой катталыңыз!
+                </p>
+            </div>
+
+            {% if active_events %}
+            <div class="events-grid" id="activeGrid">
+                {% for event in active_events %}
+                <div class="event-card" data-title="{{ event.title|lower }}" data-section="active" data-aos="fade-up"
+                    data-aos-delay="{{ forloop.counter0|add:'100' }}">
+                    <div class="event-image">
+                        {% if event.image %}
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}" loading="lazy">
+                        {% else %}
+                        <div
+                            style="width:100%; height:100%; background: linear-gradient(135deg, hsl({{ forloop.counter0|add:200 }}, 80%, 60%), hsl({{ forloop.counter0|add:250 }}, 80%, 55%)); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-calendar-star fa-4x" style="color:white; opacity:0.8;"></i>
+                        </div>
+                        {% endif %}
+
+                        <div class="event-category">
+                            <i class="fas fa-{% if event.category == 'conference' %}microphone
+                                          {% elif event.category == 'seminar' %}users
+                                          {% elif event.category == 'workshop' %}tools
+                                          {% elif event.category == 'hackathon' %}laptop-code
+                                          {% elif event.category == 'sport' %}futbol
+                                          {% elif event.category == 'cultural' %}palette
+                                          {% else %}tag{% endif %} me-1"></i>
+                            {{ event.get_category_display }}
+                        </div>
+
+                        <div class="event-badge">
+                            <span class="badge badge-success">
+                                <i class="fas fa-bolt me-1"></i> Активдүү
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="event-content">
+                        <h5 class="event-title">{{ event.title }}</h5>
+
+                        <div class="event-meta">
+                            <div class="event-meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ event.date|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ event.date|date:"H:i" }}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ event.location|truncatechars:15 }}</span>
+                            </div>
+                        </div>
+
+                        <p class="event-description">{{ event.description|truncatechars:100 }}</p>
+
+                        <div class="event-footer">
+                            <a href="{% url 'event_detail' event.id %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i> Көрүү
+                            </a>
+
+                            {% if user.is_authenticated %}
+                            {% if event.id in registered_event_ids %}
+                            <button class="btn btn-success btn-sm" disabled>
+                                <i class="fas fa-check me-1"></i> Катталдыңыз
+                            </button>
+                            {% else %}
+                            <form method="post" action="{% url 'quick_register' event.id %}" class="quick-register-form"
+                                style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-accent btn-sm">
+                                    <i class="fas fa-user-plus me-1"></i> Катталуу
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% else %}
+                            <a href="{% url 'account_login' %}?next={% url 'event_detail' event.id %}"
+                                class="btn btn-outline btn-sm">
+                                <i class="fas fa-sign-in-alt me-1"></i> Кирүү
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if active_events|length > 6 %}
+            <div class="text-center mt-5" data-aos="fade-up">
+                <a href="{% url 'event_list' %}" class="btn btn-outline">
+                    <i class="fas fa-list me-2"></i> Бардык иш-чараларды көрүү
+                </a>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state" data-aos="fade-up">
+                <div class="empty-state-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>Активдүү иш-чаралар жок</h3>
+                <p>Жаңы иш-чараларды күтүп туруңуз.</p>
+                {% if user.is_staff %}
+                <a href="{% url 'admin:events_event_add' %}" class="btn btn-accent">
+                    <i class="fas fa-plus me-2"></i> Иш-чара түзүү
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ===== FEATURES SECTION ===== -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow" data-aos="fade-up">Эмне үчүн биз?</span>
+                <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">
+                    <span class="gradient-text">Өзгөчөлүктөр</span>
+                </h2>
+                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+                    Биздин платформа сизге көптөгөн мүмкүнчүлүктөрдү берет
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="0">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Тез катталуу</h3>
+                    <p>Бир эле чыкылдатуу менен иш-чараларга катталыңыз</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Эскертүүлөр</h3>
+                    <p>Иш-чаралар башталардан мурун эскертме алыңыз</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Статистика</h3>
+                    <p>Катышуу тарыхыңызды көрүп, жетишкендиктерге ээ болуңуз</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h3>Сертификаттар</h3>
+                    <p>Иш-чараларга катышып, сертификаттар алыңыз</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Жаңы тааныштар</h3>
+                    <p>Кызыкчылыктарыңызга жараша адамдар менен таанышыңыз</p>
+                </div>
+                <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Мобилдик версия</h3>
+                    <p>Телефондон да ыңгайлуу колдонуңуз</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ARCHIVED EVENTS ===== -->
+    {% if archived_events %}
+    <section class="py-5" style="background: #f8f9fa;" id="archive-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-eyebrow" style="color:#6c757d; background:#e9ecef;" data-aos="fade-up">Архив</span>
+                <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">
+                    Өткөн иш-чаралар
+                </h2>
+                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+                    Кийинки иш-чараларга даярданыңыз!
+                </p>
+            </div>
+
+            <div class="events-grid" id="archiveGrid">
+                {% for event in archived_events|slice:":6" %}
+                <div class="event-card" data-title="{{ event.title|lower }}" data-section="past" data-aos="fade-up"
+                    data-aos-delay="{{ forloop.counter0|add:'100' }}" style="opacity: 0.9;">
+                    <div class="event-image">
+                        {% if event.image %}
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}" style="filter: grayscale(30%);"
+                            loading="lazy">
+                        {% else %}
+                        <div
+                            style="width:100%; height:100%; background: linear-gradient(135deg, #6c757d, #495057); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-archive fa-4x" style="color:white; opacity:0.8;"></i>
+                        </div>
+                        {% endif %}
+
+                        <div class="event-category" style="background:rgba(255,255,255,0.8);">
+                            <i class="fas fa-archive me-1"></i> Архив
+                        </div>
+
+                        <div class="event-badge">
+                            <span class="badge badge-archive">
+                                <i class="fas fa-archive me-1"></i> Өткөн
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="event-content">
+                        <h5 class="event-title" style="color:#6c757d;">{{ event.title }}</h5>
+
+                        <div class="event-meta">
+                            <div class="event-meta-item">
+                                <i class="fas fa-calendar-alt" style="color:#adb5bd;"></i>
+                                <span style="color:#6c757d;">{{ event.date|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="event-meta-item">
+                                <i class="fas fa-clock" style="color:#adb5bd;"></i>
+                                <span style="color:#6c757d;">{{ event.date|date:"H:i" }}</span>
+                            </div>
+                        </div>
+
+                        <p class="event-description" style="color:#6c757d;">{{ event.description|truncatechars:100 }}
+                        </p>
+
+                        <div class="event-footer">
+                            <a href="{% url 'event_detail' event.id %}" class="btn btn-outline btn-sm btn-block">
+                                <i class="fas fa-history me-1"></i> Деталдарды көрүү
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if archived_events|length > 6 %}
+            <div class="text-center mt-5" data-aos="fade-up">
+                <a href="{% url 'event_list' %}?filter=past" class="btn btn-outline">
+                    <i class="fas fa-archive me-2"></i> Бүткүл архивди көрүү
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ===== CTA SECTION ===== -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 data-aos="fade-up">Иш-чарага катталууну баштаңыз!</h2>
+            <p data-aos="fade-up" data-aos-delay="100">
+                ОшМУнун мыкты иш-чараларына катышып, билим жана тажрыйба алыңыз.
+            </p>
+            <div class="cta-buttons" data-aos="fade-up" data-aos-delay="200">
+                {% if not user.is_authenticated %}
+                <a href="{% url 'account_signup' %}" class="btn btn-white btn-lg">
+                    <i class="fas fa-user-plus me-2"></i> Тегин катталуу
+                </a>
+                {% endif %}
+                <a href="{% url 'event_list' %}" class="btn btn-outline-white btn-lg">
+                    <i class="fas fa-calendar-alt me-2"></i> Бардык иш-чаралар
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h5>EVENTOSHSU</h5>
+                    <p style="color:#a0aec0; margin-bottom:1.5rem;">
+                        ОшМУнун иш-чараларын башкаруу жана каттоо платформасы
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h5>Навигация</h5>
+                    <ul>
+                        <li><a href="#home"><i class="fas fa-chevron-right me-2" style="font-size:0.8rem;"></i>Башкы</a>
+                        </li>
+                        <li><a href="#events"><i class="fas fa-chevron-right me-2"
+                                    style="font-size:0.8rem;"></i>Иш-чаралар</a></li>
+                        <li><a href="#features"><i class="fas fa-chevron-right me-2"
+                                    style="font-size:0.8rem;"></i>Өзгөчөлүктөр</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Байланыш</h5>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt me-2"></i> ОшМУ, Ош шаары</li>
+                        <li><i class="fas fa-phone me-2"></i> +996 3222 2-22-22</li>
+                        <li><i class="fas fa-envelope me-2"></i> info@oshsu.kg</li>
+                        <li><i class="fas fa-clock me-2"></i> Дүй-Жум: 9:00 - 18:00</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Иш-чаралар</h5>
+                    <ul>
+                        <li><a href="{% url 'event_list' %}?category=conference">Конференциялар</a></li>
+                        <li><a href="{% url 'event_list' %}?category=seminar">Семинарлар</a></li>
+                        <li><a href="{% url 'event_list' %}?category=workshop">Мастер-класстар</a></li>
+                        <li><a href="{% url 'event_list' %}?category=hackathon">Хакатондор</a></li>
+                        <li><a href="{% url 'event_list' %}?category=sport">Спорттук мелдештер</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="mb-0">
+                    <i class="fas fa-copyright me-1"></i>
+                    <span id="footerYear"></span> ОшМУ. Бардык укуктар корголгон.
+                    <span class="mx-2">|</span>
+                    Версия 2.0.0
+                    <span class="mx-2">|</span>
+                    <a href="#" style="color:#a0aec0;">Купуялык саясаты</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== BACK TO TOP ===== -->
+    <button id="back-to-top" aria-label="Жогору кайтуу">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Footer Year
+        document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }, { passive: true });
+
+        // Back to Top
+        const backBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                backBtn.classList.add('visible');
+            } else {
+                backBtn.classList.remove('visible');
+            }
+        }, { passive: true });
+
+        backBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const target = document.querySelector(a.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Search & Filter
+        const searchInput = document.getElementById('eventSearch');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        let currentFilter = 'all';
+
+        function applyFilter() {
+            if (!searchInput) return;
+            
+            const query = searchInput.value.toLowerCase().trim();
+
+            document.querySelectorAll('.event-card').forEach(card => {
+                const title = card.dataset.title || '';
+                const section = card.dataset.section || '';
+                const matchSearch = !query || title.includes(query);
+                const matchFilter = currentFilter === 'all'
+                    || (currentFilter === 'active' && section === 'active')
+                    || (currentFilter === 'past' && section === 'past');
+                card.classList.toggle('hidden', !(matchSearch && matchFilter));
+            });
+
+            // Hide section headings if all cards in that section are hidden
+            ['active-section', 'archive-section'].forEach(id => {
+                const sec = document.getElementById(id);
+                if (!sec) return;
+                const cards = sec.querySelectorAll('.event-card');
+                const visible = cards.length > 0 && [...cards].some(c => !c.classList.contains('hidden'));
+                sec.style.display = visible ? '' : 'none';
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilter);
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                applyFilter();
+            });
+        });
+
+        // Quick Register (AJAX)
+        document.querySelectorAll('.quick-register-form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!confirm('Бул иш-чарага катталууну каалайсызбы?')) return;
+
+                const btn = this.querySelector('button[type="submit"]');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span class="loading-spinner"></span>';
+                btn.disabled = true;
+
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            btn.innerHTML = '<i class="fas fa-check me-1"></i> Катталдыңыз';
+                            btn.classList.remove('btn-accent');
+                            btn.classList.add('btn-success');
+                        } else {
+                            btn.innerHTML = originalHTML;
+                            btn.disabled = false;
+                            alert(data.message || 'Ката чыкты');
+                        }
+                    })
+                    .catch(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.disabled = false;
+                        alert('Байланыш катасы. Кайра аракет кылыңыз.');
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>

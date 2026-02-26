@@ -1,0 +1,31 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Грамотаны өчүрүү{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="glass-card p-5">
+                <i class="fas fa-exclamation-triangle text-danger fa-4x mb-4"></i>
+                <h2 class="mb-4" style="font-family: var(--font-display); font-weight: 700;">Грамотаны өчүрүү</h2>
+                <p class="text-muted mb-5">
+                    Сиз чындап эле <strong>"{{ certificate.title }}"</strong> грамотасын өчүрүүнү каалайсызбы?
+                    Бул аракетти кайтаруу мүмкүн эмес.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-3">
+                        <button type="submit" class="btn btn-danger btn-lg rounded-pill">
+                            <i class="fas fa-trash-alt me-2"></i>Өчүрүүнү ырастоо
+                        </button>
+                        <a href="{% url 'certificate_list' %}" class="btn btn-outline-secondary btn-lg rounded-pill">
+                            Жокко чыгаруу
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

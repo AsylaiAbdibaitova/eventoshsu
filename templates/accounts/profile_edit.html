@@ -1,0 +1,790 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Профиль өзгөртүү - EVENT OSHSU{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ROOT VARIABLES ===== */
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a56d4;
+        --secondary: #3f37c9;
+        --accent: #f72585;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #f94144;
+        --dark: #1e1e2f;
+        --light: #f8f9fa;
+        --gray-100: #f8f9fa;
+        --gray-200: #e9ecef;
+        --gray-300: #dee2e6;
+        --gray-400: #ced4da;
+        --gray-500: #adb5bd;
+        --gray-600: #6c757d;
+        --gray-700: #495057;
+        --gray-800: #343a40;
+        --gray-900: #212529;
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f72585 100%);
+        --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+        --shadow-md: 0 10px 25px rgba(0,0,0,0.1);
+        --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+        --shadow-hover: 0 30px 50px rgba(67, 97, 238, 0.2);
+        --radius-sm: 10px;
+        --radius-md: 15px;
+        --radius-lg: 25px;
+        --radius-xl: 35px;
+        --radius-full: 50px;
+        --font-display: 'Montserrat', sans-serif;
+        --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        font-family: var(--font-body);
+    }
+
+    /* Profile Edit Card */
+    .profile-edit-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: all 0.3s ease;
+    }
+
+    .profile-edit-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* Card Header */
+    .card-header {
+        background: var(--gradient-hero);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        z-index: 10;
+    }
+
+    .avatar-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid rgba(255,255,255,0.8);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .avatar-preview:hover {
+        transform: scale(1.05);
+        border-color: white;
+    }
+
+    .avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.25);
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 3rem;
+        font-weight: 800;
+        border: 4px solid rgba(255,255,255,0.6);
+        color: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .avatar-placeholder:hover {
+        transform: scale(1.05);
+        background: rgba(255,255,255,0.35);
+    }
+
+    .camera-icon {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: var(--gradient-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+
+    .camera-icon:hover {
+        transform: scale(1.1);
+    }
+
+    .card-header h3 {
+        font-size: 2rem;
+        font-weight: 800;
+        font-family: var(--font-display);
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .card-header p {
+        opacity: 0.9;
+        font-size: 1rem;
+        margin: 0;
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Card Body */
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        width: 18px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        outline: none;
+    }
+
+    .form-control.is-invalid {
+        border-color: var(--danger);
+    }
+
+    .error-message {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .error-message i {
+        font-size: 0.85rem;
+    }
+
+    .form-text {
+        font-size: 0.8rem;
+        color: var(--gray-600);
+        margin-top: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .form-text i {
+        color: var(--primary);
+        font-size: 0.75rem;
+    }
+
+    /* Form Row */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    @media (max-width: 576px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+
+    /* Social Section */
+    .social-section {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(247, 37, 133, 0.05));
+        border: 2px dashed var(--primary);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin: 2rem 0;
+        transition: all 0.3s ease;
+    }
+
+    .social-section:hover {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.08), rgba(247, 37, 133, 0.08));
+        box-shadow: var(--shadow-md);
+    }
+
+    .social-section h5 {
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .social-section h5 i {
+        font-size: 1.2rem;
+    }
+
+    .social-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .social-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .social-input-group {
+        margin-bottom: 0.5rem;
+    }
+
+    .social-input-label {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .social-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .icon-telegram { background: #0088cc; }
+    .icon-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+    .icon-linkedin { background: #0077b5; }
+    .icon-github { background: #333; }
+    .icon-facebook { background: #1877f2; }
+    .icon-youtube { background: #ff0000; }
+    .icon-tiktok { background: #000000; }
+    .icon-whatsapp { background: #25D366; }
+
+    /* File Input */
+    .file-input-wrapper {
+        position: relative;
+        margin-top: 0.5rem;
+    }
+
+    .file-input {
+        width: 100%;
+        padding: 0.8rem;
+        border: 2px dashed var(--gray-300);
+        border-radius: var(--radius-md);
+        background: var(--gray-100);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .file-input:hover {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(247, 37, 133, 0.05));
+    }
+
+    .file-input::-webkit-file-upload-button {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        margin-right: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .file-input::-webkit-file-upload-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.8rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px rgba(67, 97, 238, 0.4);
+        color: white;
+    }
+
+    .btn-outline {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    .btn-lg {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+    }
+
+    /* Button Group */
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    @media (max-width: 576px) {
+        .button-group {
+            flex-direction: column;
+        }
+    }
+
+    /* Info Message */
+    .info-message {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-left: 4px solid var(--primary);
+    }
+
+    .info-message i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .info-message p {
+        margin: 0;
+        color: var(--gray-700);
+        font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .card-header {
+            padding: 2rem 1rem;
+        }
+        
+        .card-header h3 {
+            font-size: 1.6rem;
+        }
+        
+        .avatar-preview,
+        .avatar-placeholder {
+            width: 100px;
+            height: 100px;
+            font-size: 2.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="profile-edit-card fade-in">
+                <!-- Header -->
+                <div class="card-header">
+                    <div class="avatar-wrapper">
+                        {% if student.avatar %}
+                        <img src="{{ student.avatar.url }}" alt="avatar" id="avatarPreview" class="avatar-preview">
+                        {% else %}
+                        <div id="avatarPreview" class="avatar-placeholder">
+                            {{ student.full_name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <label for="avatarInput" class="camera-icon" title="Сүрөттү өзгөртүү">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+                    <h3>Профиль өзгөртүү</h3>
+                    <p>Маалыматтарыңызды жаңыртыңыз</p>
+                </div>
+
+                <!-- Body -->
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Электрондук почта
+                            </label>
+                            <input type="email" name="email" class="form-control"
+                                value="{{ form.initial.email|default:'' }}" 
+                                placeholder="email@example.com">
+                        </div>
+
+                        <!-- Full name -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Аты-жөнү
+                            </label>
+                            <input type="text" name="full_name" class="form-control {% if form.full_name.errors %}is-invalid{% endif %}"
+                                value="{{ form.instance.full_name }}" 
+                                placeholder="Толук аты-жөнүңүз">
+                            {% if form.full_name.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.full_name.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Faculty & Course Row -->
+                        <div class="form-row">
+                            <!-- Faculty -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-university"></i>
+                                    Факультет
+                                </label>
+                                <input type="text" name="faculty" class="form-control"
+                                    value="{{ form.instance.faculty }}" 
+                                    placeholder="Факультет">
+                            </div>
+
+                            <!-- Course -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    Курс (1-6)
+                                </label>
+                                <input type="number" name="course" class="form-control"
+                                    value="{{ form.instance.course }}" 
+                                    min="1" max="6" 
+                                    placeholder="1">
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i>
+                                Телефон
+                            </label>
+                            <input type="text" name="phone" class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                                value="{{ form.instance.phone }}" 
+                                placeholder="+996700123456">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i>
+                                Мисалы: +996700123456
+                            </div>
+                            {% if form.phone.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.phone.errors|striptags }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Social Media Section -->
+                        <div class="social-section">
+                            <h5>
+                                <i class="fas fa-share-alt"></i>
+                                Социалдык тармактар
+                            </h5>
+                            <p class="small text-muted mb-4">
+                                Профилиңизге социалдык тармактарга шилтемелерди кошуңуз
+                            </p>
+                            
+                            <div class="social-grid">
+                                <!-- Telegram -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-telegram">
+                                            <i class="fab fa-telegram-plane" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">Telegram</span>
+                                    </div>
+                                    <input type="url" name="telegram" class="form-control"
+                                        value="{{ student.telegram|default:'' }}" 
+                                        placeholder="https://t.me/username">
+                                </div>
+
+                                <!-- Instagram -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-instagram">
+                                            <i class="fab fa-instagram" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">Instagram</span>
+                                    </div>
+                                    <input type="url" name="instagram" class="form-control"
+                                        value="{{ student.instagram|default:'' }}" 
+                                        placeholder="https://instagram.com/username">
+                                </div>
+
+                                <!-- LinkedIn -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-linkedin">
+                                            <i class="fab fa-linkedin-in" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">LinkedIn</span>
+                                    </div>
+                                    <input type="url" name="linkedin" class="form-control"
+                                        value="{{ student.linkedin|default:'' }}" 
+                                        placeholder="https://linkedin.com/in/username">
+                                </div>
+
+                                <!-- GitHub -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-github">
+                                            <i class="fab fa-github" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">GitHub</span>
+                                    </div>
+                                    <input type="url" name="github" class="form-control"
+                                        value="{{ student.github|default:'' }}" 
+                                        placeholder="https://github.com/username">
+                                </div>
+
+                                <!-- Facebook -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-facebook">
+                                            <i class="fab fa-facebook-f" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">Facebook</span>
+                                    </div>
+                                    <input type="url" name="facebook" class="form-control"
+                                        value="{{ student.facebook|default:'' }}" 
+                                        placeholder="https://facebook.com/username">
+                                </div>
+
+                                <!-- YouTube -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-youtube">
+                                            <i class="fab fa-youtube" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">YouTube</span>
+                                    </div>
+                                    <input type="url" name="youtube" class="form-control"
+                                        value="{{ student.youtube|default:'' }}" 
+                                        placeholder="https://youtube.com/@username">
+                                </div>
+
+                                <!-- TikTok -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-tiktok">
+                                            <i class="fab fa-tiktok" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">TikTok</span>
+                                    </div>
+                                    <input type="url" name="tiktok" class="form-control"
+                                        value="{{ student.tiktok|default:'' }}" 
+                                        placeholder="https://tiktok.com/@username">
+                                </div>
+
+                                <!-- WhatsApp -->
+                                <div class="social-input-group">
+                                    <div class="social-input-label">
+                                        <div class="social-icon icon-whatsapp">
+                                            <i class="fab fa-whatsapp" style="color: white; font-size: 1rem;"></i>
+                                        </div>
+                                        <span style="font-weight: 600;">WhatsApp</span>
+                                    </div>
+                                    <input type="text" name="whatsapp" class="form-control"
+                                        value="{{ student.whatsapp|default:'' }}" 
+                                        placeholder="+996700123456">
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle"></i>
+                                        Номерди толук форматта жазыңыз
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Avatar File Input (hidden) -->
+                        <input type="file" name="avatar" id="avatarInput" accept="image/*" style="display: none;">
+
+                        <!-- Avatar info message -->
+                        <div class="info-message">
+                            <i class="fas fa-info-circle"></i>
+                            <p>
+                                Сүрөттү өзгөртүү үчүн аватардын үстүндөгү камера иконкасын басыңыз. 
+                                JPG, PNG, WEBP форматтары, макс. 2 МБ.
+                            </p>
+                        </div>
+
+                        <!-- Form Buttons -->
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="fas fa-save me-1"></i> Сактоо
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline flex-fill">
+                                <i class="fas fa-arrow-left me-1"></i> Артка
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Live avatar preview
+    document.addEventListener('DOMContentLoaded', function() {
+        const avatarInput = document.getElementById('avatarInput');
+        const cameraIcon = document.querySelector('.camera-icon');
+        
+        if (cameraIcon) {
+            cameraIcon.addEventListener('click', function(e) {
+                e.preventDefault();
+                avatarInput.click();
+            });
+        }
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function () {
+                const file = this.files[0];
+                if (!file) return;
+                
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Файл өтө чоң! Максимум 2 МБ.');
+                    this.value = '';
+                    return;
+                }
+
+                if (!file.type.match('image.*')) {
+                    alert('Сураныч, сүрөт файлын тандаңыз.');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const prev = document.getElementById('avatarPreview');
+                    if (prev.tagName === 'IMG') {
+                        prev.src = e.target.result;
+                    } else {
+                        const newImg = document.createElement('img');
+                        newImg.id = 'avatarPreview';
+                        newImg.className = 'avatar-preview';
+                        newImg.src = e.target.result;
+                        newImg.alt = 'avatar';
+                        prev.parentNode.replaceChild(newImg, prev);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Form validation
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Сакталууда...';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

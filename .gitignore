@@ -1,0 +1,113 @@
+############################
+# PYTHON
+############################
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+*.pyo
+
+############################
+# DJANGO
+############################
+*.log
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+local_settings.py
+
+############################
+# ENV FILES
+############################
+.env
+.env.*
+*.env
+
+############################
+# VIRTUAL ENVIRONMENT
+############################
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+############################
+# MIGRATIONS (кааласаң гана)
+############################
+# */migrations/
+# !*/migrations/__init__.py
+
+############################
+# STATIC BUILD FILES
+############################
+*.manifest
+*.spec
+
+############################
+# PYTEST / COVERAGE
+############################
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+
+############################
+# TYPE CHECKERS
+############################
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+############################
+# IDE
+############################
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+############################
+# JUPYTER
+############################
+.ipynb_checkpoints/
+
+############################
+# OS FILES
+############################
+.DS_Store
+Thumbs.db
+
+############################
+# NODE (эгер фронтенд болсо)
+############################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+############################
+# DOCKER
+############################
+docker-compose.override.yml
+
+############################
+# CACHE
+############################
+*.cache
+*.bak
+*.swp
+
+############################
+# SECRET KEYS
+############################
+secrets.json

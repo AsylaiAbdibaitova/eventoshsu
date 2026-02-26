@@ -1,0 +1,1275 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Иш-чаралар - EVENT OSHSU{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ROOT VARIABLES (башкы бет менен шайкеш) ===== */
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a56d4;
+        --secondary: #3f37c9;
+        --accent: #f72585;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #f94144;
+        --dark: #1e1e2f;
+        --light: #f8f9fa;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+        --shadow-md: 0 10px 25px rgba(0,0,0,0.1);
+        --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+        --shadow-hover: 0 30px 50px rgba(67, 97, 238, 0.2);
+        --radius-sm: 10px;
+        --radius-md: 15px;
+        --radius-lg: 25px;
+        --radius-full: 50px;
+    }
+
+    /* Page specific styles */
+    .events-page {
+        min-height: calc(100vh - 200px);
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Background decoration */
+    .events-page::before {
+        content: '';
+        position: absolute;
+        top: -20%;
+        right: -10%;
+        width: 800px;
+        height: 800px;
+        background: radial-gradient(circle, rgba(67, 97, 238, 0.03) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: float 30s infinite ease-in-out;
+    }
+
+    .events-page::after {
+        content: '';
+        position: absolute;
+        bottom: -20%;
+        left: -10%;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, rgba(247, 37, 133, 0.03) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: floatReverse 25s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(30px, -30px); }
+    }
+
+    @keyframes floatReverse {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-30px, 30px); }
+    }
+
+    /* Header styling */
+    .page-header {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h2 {
+        font-size: 3rem;
+        font-weight: 800;
+        font-family: 'Montserrat', sans-serif;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        position: relative;
+        display: inline-block;
+    }
+
+    .page-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 2px;
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        color: #6c757d;
+        max-width: 600px;
+        margin: 1rem auto 0;
+    }
+
+    /* Stats cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.2rem;
+        color: var(--primary);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* Search section */
+    .search-section {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 3rem;
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: all 0.3s ease;
+    }
+
+    .search-section:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    .search-wrapper {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .search-icon-wrap {
+        flex: 1;
+        position: relative;
+    }
+
+    .search-icon-wrap i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.9rem 1rem 0.9rem 2.8rem;
+        border: 2px solid #e9ecef;
+        border-radius: var(--radius-full);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        outline: none;
+    }
+
+    .filter-select {
+        min-width: 200px;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: var(--radius-full);
+        font-size: 1rem;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        outline: none;
+    }
+
+    /* Category pills */
+    .category-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        justify-content: center;
+    }
+
+    .category-pill {
+        padding: 0.5rem 1.2rem;
+        border: 2px solid #e9ecef;
+        border-radius: var(--radius-full);
+        background: white;
+        color: #495057;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .category-pill:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .category-pill.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: transparent;
+        color: white;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Events grid */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Event card */
+    .event-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        border: 1px solid rgba(255,255,255,0.5);
+        backdrop-filter: blur(10px);
+        animation: fadeInUp 0.6s ease forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .event-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .event-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+        z-index: 2;
+    }
+
+    .event-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    /* Event image */
+    .event-image {
+        height: 220px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .event-card:hover .event-image img {
+        transform: scale(1.1);
+    }
+
+    .event-image::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.2) 100%);
+        pointer-events: none;
+    }
+
+    .event-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.6s ease;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    .event-card:hover .event-placeholder {
+        transform: scale(1.1);
+    }
+
+    .event-placeholder i {
+        font-size: 3.5rem;
+        color: white;
+        opacity: 0.9;
+    }
+
+    /* Badges */
+    .event-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 10;
+    }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-full);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+    }
+
+    .badge-archive {
+        background: linear-gradient(135deg, #6b7280, #4b5563);
+        color: white;
+    }
+
+    .badge-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 10;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(5px);
+        padding: 0.4rem 1rem;
+        border-radius: var(--radius-full);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Event content */
+    .event-content {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .event-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1rem;
+        line-height: 1.4;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Event meta */
+    .event-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .event-meta-item i {
+        width: 16px;
+        color: var(--primary);
+    }
+
+    /* Event description */
+    .event-description {
+        color: #6c757d;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        flex: 1;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+        margin-bottom: 1.5rem;
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .progress-label span:first-child {
+        color: #6c757d;
+    }
+
+    .progress-label span:last-child {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .progress {
+        height: 6px;
+        border-radius: 3px;
+        background: #e9ecef;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s ease;
+    }
+
+    .progress-bar.bg-success {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    .progress-bar.bg-warning {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+
+    .progress-bar.bg-danger {
+        background: linear-gradient(90deg, #f72585, #b5179e);
+    }
+
+    /* Event footer */
+    .event-footer {
+        margin-top: auto;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 0.8rem;
+    }
+
+    .btn {
+        padding: 0.7rem 1.2rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+        color: white;
+    }
+
+    .btn-outline {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.2);
+    }
+
+    .btn-accent {
+        background: linear-gradient(135deg, var(--accent), #b5179e);
+        color: white;
+        box-shadow: 0 4px 15px rgba(247, 37, 133, 0.3);
+    }
+
+    .btn-accent:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(247, 37, 133, 0.4);
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    /* Empty state */
+    .empty-state {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 4rem;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        max-width: 600px;
+        margin: 2rem auto;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .empty-state-icon {
+        font-size: 5rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .empty-state h4 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        margin-top: 3rem;
+        text-align: center;
+    }
+
+    .pagination {
+        display: inline-flex;
+        gap: 0.5rem;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .page-item {
+        display: inline-block;
+    }
+
+    .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        background: white;
+        color: var(--dark);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e9ecef;
+    }
+
+    .page-link:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        border-color: transparent;
+    }
+
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .page-item.disabled .page-link {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .search-wrapper {
+            flex-direction: column;
+        }
+        
+        .filter-select {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .events-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .page-header h2 {
+            font-size: 2.2rem;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .empty-state {
+            padding: 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+        }
+
+        .empty-state h4 {
+            font-size: 1.5rem;
+        }
+        
+        .event-meta {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Loading animation */
+    .event-card {
+        animation: fadeInUp 0.6s ease forwards;
+        animation-delay: calc(var(--card-index) * 0.1s);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Events Page Container -->
+<div class="events-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header text-center">
+            <h2 class="mb-2">Бардык иш-чаралар</h2>
+            <p>Университеттин иш-чараларын табыңыз жана катталыңыз</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-number">{{ total_events|default:"0" }}</div>
+                <p class="stat-label">Жалпы иш-чара</p>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stat-number">{{ upcoming_count|default:"0" }}</div>
+                <p class="stat-label">Алдыда</p>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="fas fa-archive"></i>
+                </div>
+                <div class="stat-number">{{ past_count|default:"0" }}</div>
+                <p class="stat-label">Өткөн</p>
+            </div>
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-number">{{ my_registrations|default:"0" }}</div>
+                <p class="stat-label">Менин катталуулар</p>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <div class="search-icon-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="event-search" class="search-input" 
+                           placeholder="Иш-чараны издөө (аты, сүрөттөмөсү, жайы боюнча)...">
+                </div>
+                <select id="event-filter" class="filter-select">
+                    <option value="all">Бардык иш-чаралар</option>
+                    <option value="upcoming">Алдыда тургандар</option>
+                    <option value="past">Өткөндөр</option>
+                    <option value="popular">Көп катталгандар</option>
+                </select>
+            </div>
+            
+            <!-- Category Pills -->
+            {% if categories %}
+            <div class="category-pills">
+                <button class="category-pill active" data-category="all">Баары</button>
+                {% if categories.conference > 0 %}
+                <button class="category-pill" data-category="conference">
+                    <i class="fas fa-microphone me-1"></i>Конференция ({{ categories.conference }})
+                </button>
+                {% endif %}
+                {% if categories.seminar > 0 %}
+                <button class="category-pill" data-category="seminar">
+                    <i class="fas fa-users me-1"></i>Семинар ({{ categories.seminar }})
+                </button>
+                {% endif %}
+                {% if categories.workshop > 0 %}
+                <button class="category-pill" data-category="workshop">
+                    <i class="fas fa-tools me-1"></i>Мастер-класс ({{ categories.workshop }})
+                </button>
+                {% endif %}
+                {% if categories.hackathon > 0 %}
+                <button class="category-pill" data-category="hackathon">
+                    <i class="fas fa-laptop-code me-1"></i>Хакатон ({{ categories.hackathon }})
+                </button>
+                {% endif %}
+                {% if categories.sport > 0 %}
+                <button class="category-pill" data-category="sport">
+                    <i class="fas fa-futbol me-1"></i>Спорт ({{ categories.sport }})
+                </button>
+                {% endif %}
+                {% if categories.cultural > 0 %}
+                <button class="category-pill" data-category="cultural">
+                    <i class="fas fa-palette me-1"></i>Маданий ({{ categories.cultural }})
+                </button>
+                {% endif %}
+                {% if categories.online > 0 %}
+                <button class="category-pill" data-category="online">
+                    <i class="fas fa-video me-1"></i>Онлайн ({{ categories.online }})
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Events Grid -->
+        {% if events %}
+        <div class="events-grid" id="events-container">
+            {% for event in events %}
+            <div class="event-card" 
+                 style="--card-index: {{ forloop.counter0 }};"
+                 data-title="{{ event.title|lower }}" 
+                 data-location="{{ event.location|lower }}"
+                 data-description="{{ event.description|lower }}" 
+                 data-date="{{ event.date|date:'U' }}"
+                 data-category="{{ event.category }}"
+                 data-format="{{ event.format }}"
+                 data-popularity="{{ event.registered_count|default:0 }}">
+
+                <!-- Event Image -->
+                <div class="event-image">
+                    {% if event.image %}
+                    <img src="{{ event.image.url }}" alt="{{ event.title }}" loading="lazy">
+                    {% else %}
+                    <div class="event-placeholder">
+                        <i class="fas fa-calendar-star"></i>
+                    </div>
+                    {% endif %}
+
+                    <!-- Category Badge -->
+                    <div class="category-badge">
+                        <i class="fas fa-{% if event.category == 'conference' %}microphone
+                                      {% elif event.category == 'seminar' %}users
+                                      {% elif event.category == 'workshop' %}tools
+                                      {% elif event.category == 'hackathon' %}laptop-code
+                                      {% elif event.category == 'sport' %}futbol
+                                      {% elif event.category == 'cultural' %}palette
+                                      {% else %}tag{% endif %}"></i>
+                        {{ event.get_category_display }}
+                    </div>
+
+                    <!-- Event Status Badge -->
+                    <div class="event-badge">
+                        {% if event.date|date:"U" > now|date:"U" %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-clock"></i> Алдыда
+                        </span>
+                        {% else %}
+                        <span class="badge badge-archive">
+                            <i class="fas fa-history"></i> Өткөн
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Format Badge (if online) -->
+                    {% if event.format == 'online' %}
+                    <div class="event-badge" style="top: 4rem;">
+                        <span class="badge badge-primary">
+                            <i class="fas fa-video"></i> Онлайн
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Event Content -->
+                <div class="event-content">
+                    <h5 class="event-title">{{ event.title }}</h5>
+
+                    <!-- Event Meta Info -->
+                    <div class="event-meta">
+                        <div class="event-meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>{{ event.date|date:"d.m.Y" }}</span>
+                        </div>
+                        <div class="event-meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ event.date|date:"H:i" }}</span>
+                        </div>
+                        <div class="event-meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ event.location|truncatechars:20 }}</span>
+                        </div>
+                        {% if event.capacity %}
+                        <div class="event-meta-item">
+                            <i class="fas fa-users"></i>
+                            <span>{{ event.registered_count|default:0 }}/{{ event.capacity }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Event Description -->
+                    <p class="event-description">
+                        {{ event.description|truncatechars:120 }}
+                    </p>
+
+                    <!-- Progress bar if capacity exists -->
+                    {% if event.capacity %}
+                    <div class="progress-wrapper">
+                        <div class="progress-label">
+                            <span>Катталуу</span>
+                            <span>{{ event.registered_count|default:0 }}/{{ event.capacity }}</span>
+                        </div>
+                        <div class="progress">
+                            {% widthratio event.registered_count|default:0 event.capacity 100 as percent %}
+                            <div class="progress-bar {% if percent >= 100 %}bg-danger{% elif percent >= 80 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 style="width: {{ percent }}%;">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Event Footer -->
+                    <div class="event-footer">
+                        <div class="btn-group">
+                            <a href="{% url 'event_detail' event.id %}" class="btn btn-primary">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Толук маалымат</span>
+                            </a>
+                            
+                            {% if user.is_authenticated %}
+                                {% if event.id in user_registered_events %}
+                                <button class="btn btn-success" disabled>
+                                    <i class="fas fa-check"></i>
+                                    <span>Катталдыңыз</span>
+                                </button>
+                                {% elif event.date|date:"U" > now|date:"U" %}
+                                    {% if event.registered_count < event.capacity or not event.capacity %}
+                                    <button class="btn btn-accent quick-register-btn" data-event-id="{{ event.id }}">
+                                        <i class="fas fa-user-plus"></i>
+                                        <span>Катталуу</span>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn" style="background: #e9ecef; color: #6c757d; cursor: not-allowed;" disabled>
+                                        <i class="fas fa-ban"></i>
+                                        <span>Толду</span>
+                                    </button>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'account_login' %}?next={% url 'event_detail' event.id %}" class="btn btn-outline">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    <span>Кирүү</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="pagination-wrapper">
+            <nav aria-label="Event pagination">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1" aria-label="First">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h4>Иш-чаралар жок</h4>
+            <p>Азырынча эч кандай иш-чара жок. Биринчи иш-чараны түзүңүз!</p>
+            {% if user.is_staff %}
+            <a href="{% url 'create_event' %}" class="btn btn-accent btn-lg">
+                <i class="fas fa-plus-circle me-2"></i>
+                <span>Иш-чара түзүү</span>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- AOS Animation Library -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        const searchInput = document.getElementById('event-search');
+        const filterSelect = document.getElementById('event-filter');
+        const categoryPills = document.querySelectorAll('.category-pill');
+        const eventCards = document.querySelectorAll('.event-card');
+        const now = Math.floor(Date.now() / 1000);
+        
+        let currentCategory = 'all';
+        let currentFilter = 'all';
+        let searchTimeout;
+
+        function filterEvents() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+
+            let visibleCount = 0;
+
+            eventCards.forEach((card, index) => {
+                const title = card.dataset.title || '';
+                const location = card.dataset.location || '';
+                const description = card.dataset.description || '';
+                const eventDate = parseInt(card.dataset.date);
+                const popularity = parseInt(card.dataset.popularity) || 0;
+                const category = card.dataset.category || '';
+                const format = card.dataset.format || '';
+
+                // Search filter
+                let matchesSearch = !searchTerm || 
+                    title.includes(searchTerm) || 
+                    location.includes(searchTerm) || 
+                    description.includes(searchTerm);
+
+                // Category filter
+                let matchesCategory = currentCategory === 'all' || 
+                                    category === currentCategory ||
+                                    (currentCategory === 'online' && format === 'online');
+
+                // Type filter
+                let matchesFilter = true;
+                if (currentFilter === 'upcoming') {
+                    matchesFilter = eventDate > now;
+                } else if (currentFilter === 'past') {
+                    matchesFilter = eventDate <= now;
+                } else if (currentFilter === 'popular') {
+                    matchesFilter = popularity > 5;
+                }
+
+                if (matchesSearch && matchesCategory && matchesFilter) {
+                    card.style.display = 'flex';
+                    card.style.animation = 'fadeInUp 0.6s ease forwards';
+                    card.style.animationDelay = (visibleCount * 0.1) + 's';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Search input with debounce
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(filterEvents, 300);
+            });
+        }
+        
+        // Filter select
+        if (filterSelect) {
+            filterSelect.addEventListener('change', function() {
+                currentFilter = this.value;
+                filterEvents();
+            });
+        }
+
+        // Category pills
+        categoryPills.forEach(pill => {
+            pill.addEventListener('click', function() {
+                categoryPills.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+                currentCategory = this.dataset.category;
+                filterEvents();
+            });
+        });
+
+        // Quick register buttons
+        document.querySelectorAll('.quick-register-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const eventId = this.dataset.eventId;
+                
+                if (!confirm('Бул иш-чарага катталууну каалайсызбы?')) return;
+
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                this.disabled = true;
+
+                fetch(`/events/${eventId}/register/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        this.innerHTML = '<i class="fas fa-check"></i> Катталдыңыз';
+                        this.classList.remove('btn-accent');
+                        this.classList.add('btn-success');
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        this.innerHTML = originalHTML;
+                        this.disabled = false;
+                        alert(data.message || 'Ката чыкты');
+                    }
+                })
+                .catch(error => {
+                    this.innerHTML = originalHTML;
+                    this.disabled = false;
+                    alert('Байланыш катасы. Кайра аракет кылыңыз.');
+                });
+            });
+        });
+
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Initial filter
+        filterEvents();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Иш-чаралар</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        /* Иш-чара карточкасы */
+        .event-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background-color: #fff;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        .event-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .event-card:hover .event-img {
+            transform: scale(1.05);
+        }
+        .event-body {
+            padding: 15px;
+        }
+        .event-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .event-meta {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 10px;
+        }
+        .event-desc {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 12px;
+        }
+        .event-btn {
+            display: inline-block;
+            padding: 6px 16px;
+            background-color: #0d6efd;
+            color: #fff;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        .event-btn:hover {
+            background-color: #0b5ed7;
+        }
+        h2.section-title {
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">Иш-чаралар</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <span class="nav-link">Салам, {{ user.username }}!</span>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'account_logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link nav-link" style="display:inline; padding:0; border:none;">Чыгуу</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_login' %}">Кирүү</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_register' %}">Катталуу</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Башкы мазмун -->
+    <div class="container mt-4">
+        <!-- Активдүү иш-чаралар -->
+        <h2 class="section-title">Активдүү иш-чаралар</h2>
+        {% if active_events %}
+            <div class="row">
+                {% for event in active_events %}
+                    <div class="col-md-4 mb-4">
+                        <div class="event-card h-100">
+                            {% if event.image %}
+                                <img src="{{ event.image.url }}" alt="{{ event.title }}" class="event-img">
+                            {% else %}
+                                <img src="{% static 'images/default-event.jpg' %}" alt="{{ event.title }}" class="event-img">
+                            {% endif %}
+                            <div class="event-body">
+                                <h5 class="event-title">{{ event.title }}</h5>
+                                <p class="event-meta">
+                                    <strong>Дата:</strong> {{ event.date|date:"d-m-Y H:i" }}<br>
+                                    <strong>Орду:</strong> {{ event.location }}
+                                </p>
+                                <p class="event-desc">{{ event.description|truncatewords:25 }}</p>
+
+                                {% if user.is_authenticated %}
+                                    {% if event.id in registered_event_ids %}
+                                        <a href="{% url 'event_detail' event.id %}" class="event-btn">Толук маалымат</a>
+                                    {% else %}
+                                        <a href="{% url 'event_detail' event.id %}" class="event-btn">Катталуу</a>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'account_login' %}" class="event-btn">Катталуу</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Азырынча активдүү иш-чара жок.</p>
+        {% endif %}
+
+        <!-- Архивдик иш-чаралар -->
+        <h2 class="section-title">Архивдик иш-чаралар</h2>
+        {% if archived_events %}
+            <div class="row">
+                {% for event in archived_events %}
+                    <div class="col-md-4 mb-4">
+                        <div class="event-card h-100">
+                            {% if event.image %}
+                                <img src="{{ event.image.url }}" alt="{{ event.title }}" class="event-img">
+                            {% else %}
+                                <img src="{% static 'images/default-event.jpg' %}" alt="{{ event.title }}" class="event-img">
+                            {% endif %}
+                            <div class="event-body">
+                                <h5 class="event-title">{{ event.title }}</h5>
+                                <p class="event-meta">
+                                    <strong>Дата:</strong> {{ event.date|date:"d-m-Y H:i" }}<br>
+                                    <strong>Орду:</strong> {{ event.location }}
+                                </p>
+                                <p class="event-desc">{{ event.description|truncatewords:25 }}</p>
+                                <span class="badge bg-secondary">Архив</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Азырынча архивдик иш-чара жок.</p>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

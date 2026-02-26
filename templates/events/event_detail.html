@@ -1,0 +1,1536 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }} - EVENT OSHSU{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== ROOT VARIABLES (башкы бет менен шайкеш) ===== */
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a56d4;
+        --secondary: #3f37c9;
+        --accent: #f72585;
+        --success: #4cc9f0;
+        --warning: #f8961e;
+        --danger: #f94144;
+        --dark: #1e1e2f;
+        --light: #f8f9fa;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+        --shadow-md: 0 10px 25px rgba(0,0,0,0.1);
+        --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+        --shadow-hover: 0 30px 50px rgba(67, 97, 238, 0.2);
+        --radius-sm: 10px;
+        --radius-md: 15px;
+        --radius-lg: 25px;
+        --radius-full: 50px;
+    }
+
+    /* Page specific styles */
+    .event-detail-page {
+        min-height: calc(100vh - 200px);
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Background decoration */
+    .event-detail-page::before {
+        content: '';
+        position: absolute;
+        top: -20%;
+        right: -10%;
+        width: 800px;
+        height: 800px;
+        background: radial-gradient(circle, rgba(67, 97, 238, 0.03) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: float 20s infinite ease-in-out;
+    }
+
+    .event-detail-page::after {
+        content: '';
+        position: absolute;
+        bottom: -20%;
+        left: -10%;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, rgba(247, 37, 133, 0.03) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: floatReverse 18s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-30px, 30px); }
+    }
+
+    @keyframes floatReverse {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(30px, -30px); }
+    }
+
+    /* Breadcrumb styling */
+    .breadcrumb-wrapper {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: var(--radius-full);
+        padding: 0.5rem 1.5rem;
+        display: inline-flex;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin: 0;
+    }
+
+    .breadcrumb-item {
+        font-size: 0.95rem;
+    }
+
+    .breadcrumb-item a {
+        color: #6c757d;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .breadcrumb-item a:hover {
+        color: var(--primary);
+    }
+
+    .breadcrumb-item.active {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        color: #6c757d;
+        font-size: 1.2rem;
+        line-height: 1;
+    }
+
+    /* Main card */
+    .event-main-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: all 0.3s ease;
+    }
+
+    .event-main-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* Hero image */
+    .event-hero-image {
+        height: 500px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-hero-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.8s cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+
+    .event-hero-image:hover img {
+        transform: scale(1.05);
+    }
+
+    .event-hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.3) 100%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .event-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    .event-placeholder i {
+        font-size: 8rem;
+        color: white;
+        opacity: 0.9;
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+    }
+
+    /* Badges */
+    .badge-modern {
+        padding: 0.6rem 1.2rem;
+        border-radius: var(--radius-full);
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-md);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        z-index: 10;
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .badge-archive {
+        background: linear-gradient(135deg, #6b7280, #4b5563);
+        color: white;
+    }
+
+    .badge-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+
+    .badge-accent {
+        background: linear-gradient(135deg, var(--accent), #b5179e);
+        color: white;
+    }
+
+    /* Info items */
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        background: linear-gradient(90deg, rgba(67, 97, 238, 0.02), transparent);
+        padding-left: 0.5rem;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        border-radius: var(--radius-md);
+        flex-shrink: 0;
+        color: var(--primary);
+        font-size: 1.3rem;
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-content h6 {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-content p {
+        font-weight: 700;
+        color: var(--dark);
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .info-content a {
+        color: var(--primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .info-content a:hover {
+        color: var(--accent);
+    }
+
+    /* Capacity meter */
+    .capacity-meter {
+        margin-top: 1rem;
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+    }
+
+    .meter-bar {
+        height: 10px;
+        background: #e9ecef;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .meter-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 5px;
+        transition: width 1s cubic-bezier(0.215, 0.61, 0.355, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .meter-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.2) 75%, transparent 75%, transparent);
+        background-size: 20px 20px;
+        animation: moveStripes 1s linear infinite;
+    }
+
+    @keyframes moveStripes {
+        0% { background-position: 0 0; }
+        100% { background-position: 20px 0; }
+    }
+
+    .meter-text {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .capacity-full .meter-fill {
+        background: linear-gradient(90deg, #f72585, #b5179e);
+    }
+
+    .capacity-warning .meter-fill {
+        background: linear-gradient(90deg, #f8961e, #f3722c);
+    }
+
+    /* Calendar icon */
+    .calendar-wrapper {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .calendar-icon {
+        display: inline-block;
+        background: white;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        min-width: 80px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .calendar-icon:hover {
+        transform: scale(1.05);
+        box-shadow: 0 20px 40px rgba(67, 97, 238, 0.3);
+    }
+
+    .calendar-month {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 700;
+        padding: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .calendar-day {
+        font-size: 2.2rem;
+        font-weight: 800;
+        padding: 0.5rem;
+        background: white;
+        color: var(--dark);
+    }
+
+    .calendar-info {
+        flex: 1;
+    }
+
+    .calendar-info .day-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.25rem;
+    }
+
+    .calendar-info .time {
+        color: #6c757d;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Tags */
+    .tags-wrapper {
+        margin-top: 2rem;
+    }
+
+    .tag-item {
+        display: inline-block;
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        padding: 0.5rem 1.2rem;
+        border-radius: var(--radius-full);
+        font-size: 0.9rem;
+        margin: 0.3rem;
+        color: #495057;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        font-weight: 500;
+    }
+
+    .tag-item:hover {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: white;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tag-item i {
+        font-size: 0.8rem;
+        margin-right: 0.3rem;
+    }
+
+    /* Countdown */
+    .countdown-wrapper {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(247, 37, 133, 0.1));
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        backdrop-filter: blur(10px);
+        margin-top: 1.5rem;
+    }
+
+    .countdown-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .countdown-timer {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .countdown-item {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 0.8rem;
+        min-width: 70px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+    }
+
+    .countdown-item:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .countdown-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1;
+        margin-bottom: 0.2rem;
+    }
+
+    .countdown-item small {
+        font-size: 0.75rem;
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.8rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px rgba(67, 97, 238, 0.4);
+        color: white;
+    }
+
+    .btn-outline {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #f72585, #b5179e);
+        color: white;
+        box-shadow: 0 10px 20px rgba(247, 37, 133, 0.3);
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px rgba(247, 37, 133, 0.4);
+        color: white;
+    }
+
+    .btn-lg {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Related events */
+    .related-events {
+        margin-top: 3rem;
+    }
+
+    .related-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--dark);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .related-title i {
+        color: var(--warning);
+        margin-right: 0.5rem;
+    }
+
+    .related-card {
+        background: white;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .related-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .related-image {
+        height: 140px;
+        overflow: hidden;
+    }
+
+    .related-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .related-card:hover .related-image img {
+        transform: scale(1.1);
+    }
+
+    .related-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .related-placeholder i {
+        font-size: 3rem;
+        color: white;
+        opacity: 0.9;
+    }
+
+    .related-content {
+        padding: 1rem;
+        flex: 1;
+    }
+
+    .related-content h6 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+
+    .related-date {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 0.8rem;
+    }
+
+    .related-date i {
+        color: var(--primary);
+    }
+
+    .related-btn {
+        width: 100%;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .related-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* Sidebar cards */
+    .sidebar-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .sidebar-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    .sidebar-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--dark);
+        font-family: 'Montserrat', sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .sidebar-title i {
+        color: var(--primary);
+    }
+
+    /* Alerts */
+    .alert-archived {
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .alert-icon {
+        font-size: 3rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+
+    .alert-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+
+    .alert-text {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+
+    /* Benefits list */
+    .benefits-list {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        margin-top: 1rem;
+    }
+
+    .benefits-list p {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .benefits-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .benefits-list li {
+        font-size: 0.85rem;
+        color: #495057;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .benefits-list li i {
+        width: 16px;
+    }
+
+    /* Share buttons */
+    .share-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .share-btn {
+        width: 100%;
+    }
+
+    /* Quick info */
+    .quick-info {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(247, 37, 133, 0.05));
+        padding: 1rem;
+        border-radius: var(--radius-md);
+    }
+
+    .quick-info p {
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .quick-info i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .quick-info hr {
+        margin: 0.8rem 0;
+        border-color: rgba(67, 97, 238, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .event-hero-image {
+            height: 350px;
+        }
+        
+        .event-placeholder i {
+            font-size: 5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .event-hero-image {
+            height: 250px;
+        }
+
+        .countdown-timer {
+            gap: 0.5rem;
+        }
+
+        .countdown-item {
+            min-width: 55px;
+            padding: 0.5rem;
+        }
+
+        .countdown-value {
+            font-size: 1.3rem;
+        }
+
+        .event-placeholder i {
+            font-size: 4rem;
+        }
+        
+        .breadcrumb-wrapper {
+            padding: 0.5rem 1rem;
+        }
+    }
+
+    /* Animations */
+    .fade-in {
+        animation: fadeIn 0.8s ease forwards;
+    }
+
+    .slide-up {
+        animation: slideUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, var(--accent), var(--primary));
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Event Detail Page -->
+<div class="event-detail-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-wrapper fade-in">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'home' %}">
+                            <i class="fas fa-home"></i>
+                            <span>Башкы</span>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'event_list' %}">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Иш-чаралар</span>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <i class="fas fa-info-circle"></i>
+                        {{ event.title|truncatechars:30 }}
+                    </li>
+                </ol>
+            </nav>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <div class="event-main-card slide-up">
+                    <!-- Event Image -->
+                    <div class="event-hero-image">
+                        {% if event.image %}
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}" loading="lazy">
+                        {% else %}
+                        <div class="event-placeholder">
+                            <i class="fas fa-calendar-star"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Gradient Overlay -->
+                        <div class="event-hero-overlay"></div>
+
+                        <!-- Event Status Badge -->
+                        <div style="position: absolute; top: 20px; right: 20px; z-index: 10;">
+                            {% if archived %}
+                            <span class="badge-modern badge-archive">
+                                <i class="fas fa-archive"></i> Аяктаган
+                            </span>
+                            {% elif event.date|date:"U" > now|date:"U" %}
+                            <span class="badge-modern badge-success">
+                                <i class="fas fa-clock"></i> Алдыда
+                            </span>
+                            {% else %}
+                            <span class="badge-modern badge-archive">
+                                <i class="fas fa-history"></i> Өткөн
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category Badge -->
+                        <div style="position: absolute; top: 20px; left: 20px; z-index: 10;">
+                            <span class="badge-modern badge-primary">
+                                <i class="fas fa-{% if event.category == 'conference' %}microphone
+                                              {% elif event.category == 'seminar' %}users
+                                              {% elif event.category == 'workshop' %}tools
+                                              {% elif event.category == 'hackathon' %}laptop-code
+                                              {% elif event.category == 'sport' %}futbol
+                                              {% elif event.category == 'cultural' %}palette
+                                              {% else %}tag{% endif %}"></i>
+                                {{ event.get_category_display }}
+                            </span>
+                        </div>
+
+                        <!-- Format Badge (if online) -->
+                        {% if event.format == 'online' %}
+                        <div style="position: absolute; bottom: 20px; right: 20px; z-index: 10;">
+                            <span class="badge-modern badge-accent">
+                                <i class="fas fa-video"></i> Онлайн
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Event Content -->
+                    <div class="p-4 p-lg-5">
+                        <h1 class="mb-3" style="font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 2.5rem; color: var(--dark);">
+                            {{ event.title }}
+                        </h1>
+
+                        <!-- Event Meta (Mobile) -->
+                        <div class="d-lg-none mb-4">
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h6>Күнү жана убакыт</h6>
+                                    <p>{{ event.date|date:"d.m.Y H:i" }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h6>Жайгашкан жери</h6>
+                                    <p>{{ event.location }}</p>
+                                </div>
+                            </div>
+                            {% if event.capacity %}
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h6>Катталуучулар</h6>
+                                    <p>{{ event.participants_count|default:0 }} / {{ event.capacity }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Event Description -->
+                        <div class="mb-4" style="color: #495057; line-height: 1.8; font-size: 1.1rem;">
+                            {{ event.description|linebreaks }}
+                        </div>
+
+                        <!-- Tags / Interests -->
+                        {% if event.tags %}
+                        <div class="tags-wrapper">
+                            <h6 class="mb-3" style="font-weight: 700; color: var(--dark);">
+                                <i class="fas fa-tags me-2" style="color: var(--primary);"></i>
+                                Тегделер:
+                            </h6>
+                            <div>
+                                {% for tag in event.tags_list %}
+                                <span class="tag-item">
+                                    <i class="fas fa-hashtag"></i>
+                                    {{ tag }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Additional Details -->
+                        {% if event.additional_info %}
+                        <div class="mt-5 pt-4 border-top">
+                            <h5 class="mb-3" style="font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--dark);">
+                                <i class="fas fa-info-circle me-2" style="color: var(--primary);"></i>
+                                Кошумча маалымат
+                            </h5>
+                            <div style="color: #495057; line-height: 1.7; background: #f8f9fa; padding: 1.5rem; border-radius: var(--radius-md);">
+                                {{ event.additional_info|linebreaks }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Requirements -->
+                        {% if event.requirements %}
+                        <div class="mt-4">
+                            <h6 class="mb-3" style="font-weight: 700; color: var(--dark);">
+                                <i class="fas fa-clipboard-list me-2" style="color: var(--primary);"></i>
+                                Талаптар:
+                            </h6>
+                            <div style="color: #495057; background: #f8f9fa; padding: 1.5rem; border-radius: var(--radius-md);">
+                                {{ event.requirements|linebreaks }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Related Events -->
+                {% if related_events %}
+                <div class="related-events slide-up" style="animation-delay: 0.2s;">
+                    <h4 class="related-title">
+                        <i class="fas fa-star"></i>
+                        Окшош иш-чаралар
+                    </h4>
+                    <div class="row g-3">
+                        {% for related in related_events|slice:":3" %}
+                        <div class="col-md-4">
+                            <div class="related-card">
+                                <div class="related-image">
+                                    {% if related.image %}
+                                    <img src="{{ related.image.url }}" alt="{{ related.title }}">
+                                    {% else %}
+                                    <div class="related-placeholder">
+                                        <i class="fas fa-calendar-star"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="related-content">
+                                    <h6>{{ related.title|truncatechars:25 }}</h6>
+                                    <div class="related-date">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <small>{{ related.date|date:"d.m.Y" }}</small>
+                                    </div>
+                                    <a href="{% url 'event_detail' related.id %}" class="related-btn">
+                                        <i class="fas fa-eye me-1"></i>Көрүү
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Event Info Card -->
+                <div class="sidebar-card slide-up" style="animation-delay: 0.1s;">
+                    <h5 class="sidebar-title">
+                        <i class="fas fa-info-circle"></i>
+                        Маалымат
+                    </h5>
+
+                    <!-- Calendar Icon -->
+                    <div class="calendar-wrapper">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="calendar-icon">
+                                <div class="calendar-month">{{ event.date|date:"M" }}</div>
+                                <div class="calendar-day">{{ event.date|date:"d" }}</div>
+                            </div>
+                            <div class="calendar-info">
+                                <div class="day-name">{{ event.date|date:"l" }}</div>
+                                <div class="time">
+                                    <i class="fas fa-clock"></i>
+                                    <span>{{ event.date|date:"H:i" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Info Items -->
+                    <div class="info-items">
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Күнү жана убакыт</h6>
+                                <p>{{ event.date|date:"d.m.Y H:i" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Жайгашкан жери</h6>
+                                <p>{{ event.location }}</p>
+                                {% if event.map_link %}
+                                <a href="{{ event.map_link }}" target="_blank">
+                                    <i class="fas fa-map-marked-alt me-1"></i>Картадан көрүү
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if event.organizer %}
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Уюштуруучу</h6>
+                                <p>{{ event.organizer }}</p>
+                                {% if event.organizer_contact %}
+                                <small class="text-muted d-block mt-1">
+                                    <i class="fas fa-phone-alt me-1"></i>{{ event.organizer_contact }}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if event.format %}
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Формат</h6>
+                                <p>
+                                    {% if event.format == 'online' %}
+                                    <span class="badge badge-primary">Онлайн</span>
+                                    {% else %}
+                                    <span class="badge badge-success">Оффлайн</span>
+                                    {% endif %}
+                                </p>
+                                {% if event.format == 'online' and event.online_link %}
+                                <a href="{{ event.online_link }}" target="_blank" class="d-inline-block mt-1">
+                                    <i class="fas fa-video me-1"></i>Онлайн шилтеме
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if event.capacity %}
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Катталуучулар</h6>
+                                <p>{{ event.participants_count|default:0 }} / {{ event.capacity }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Capacity Meter -->
+                        <div class="capacity-meter">
+                            <div class="meter-bar">
+                                {% widthratio event.participants_count|default:0 event.capacity 100 as percent %}
+                                <div class="meter-fill {% if percent >= 100 %}capacity-full{% elif percent >= 80 %}capacity-warning{% endif %}"
+                                    style="width: {{ percent }}%">
+                                </div>
+                            </div>
+                            <div class="meter-text">
+                                <span><i class="fas fa-user-check me-1"></i>{{ event.participants_count|default:0 }} катталган</span>
+                                <span><i class="fas fa-chair me-1"></i>{{ event.capacity }} орун</span>
+                            </div>
+                            {% if percent >= 100 %}
+                            <div class="alert alert-danger mt-2 mb-0 py-2 small">
+                                <i class="fas fa-exclamation-circle me-1"></i> Орун бүткөн
+                            </div>
+                            {% elif percent >= 80 %}
+                            <div class="alert alert-warning mt-2 mb-0 py-2 small">
+                                <i class="fas fa-exclamation-triangle me-1"></i> Орундар бүтүп баратат
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ═══ ИШ-ЧАРАНЫН ЖОБОСУ ═══ -->
+                        {% if event.regulation_file %}
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-file-pdf" style="color: #dc3545;"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6>Иш-чаранын жобосу</h6>
+                                <p>
+                                    <a href="{{ event.regulation_file.url }}" target="_blank" class="btn btn-danger btn-sm mt-1" style="border-radius: 50px; padding: 0.3rem 1rem;">
+                                        <i class="fas fa-download me-1"></i> Жобону көрүү
+                                    </a>
+                                </p>
+                                {% if event.regulation_file.size %}
+                                <small class="text-muted">
+                                    <i class="fas fa-file-pdf me-1"></i> 
+                                    {{ event.regulation_file.size|filesizeformat }}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Registration Card -->
+                <div class="sidebar-card slide-up" style="animation-delay: 0.15s;">
+                    {% if archived %}
+                    <div class="alert-archived">
+                        <div class="alert-icon">
+                            <i class="fas fa-archive"></i>
+                        </div>
+                        <h6 class="alert-title">Аяктаган иш-чара</h6>
+                        <p class="alert-text">Бул иш-чара аяктаган, катталууга болбойт.</p>
+                        {% if event.materials_link %}
+                        <a href="{{ event.materials_link }}" class="btn btn-outline btn-block" target="_blank">
+                            <i class="fas fa-download me-2"></i>Материалдарды жүктөө
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% elif percent >= 100 %}
+                    <div class="alert-archived" style="background: #fff2f0;">
+                        <div class="alert-icon" style="color: #f72585;">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <h6 class="alert-title" style="color: #f72585;">Орун бүткөн</h6>
+                        <p class="alert-text">Бул иш-чарага орундар толуп калган.</p>
+                        <button class="btn btn-block" style="background: #e9ecef; color: #6c757d; cursor: not-allowed;" disabled>
+                            <i class="fas fa-ban me-2"></i>Катталуу мүмкүн эмес
+                        </button>
+                    </div>
+                    {% else %}
+                        {% if registered %}
+                        <!-- Cancel Registration Form -->
+                        <form method="post" action="{% url 'cancel_registration' event.id %}"
+                            onsubmit="return confirm('Иш-чарадан катталууну жокко чыгарууну каалайсызбы?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-block mb-3">
+                                <i class="fas fa-times-circle me-2"></i>
+                                <span>Катталыштан баш тартуу</span>
+                            </button>
+                        </form>
+                        <div class="alert alert-success text-center">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span class="fw-bold">Сиз бул иш-чарага катталгансыз</span>
+                        </div>
+                        
+                        <!-- Add to Calendar -->
+                        <div class="mt-3">
+                            <p class="small text-muted mb-2">
+                                <i class="fas fa-calendar-plus me-1"></i>Календарга кошуу:
+                            </p>
+                            <div class="d-flex gap-2">
+                                <button onclick="addToGoogleCalendar('{{ event.title|escapejs }}', '{{ event.date|date:'Y-m-d H:i:s' }}', '{{ event.location|escapejs }}')" 
+                                        class="btn btn-outline btn-sm flex-grow-1">
+                                    <i class="fab fa-google me-1"></i>Google
+                                </button>
+                                <button onclick="downloadIcsFile('{{ event.title|escapejs }}', '{{ event.date|date:'Y-m-d H:i:s' }}', '{{ event.location|escapejs }}', '{{ event.description|striptags|escapejs|truncatechars:200 }}')" 
+                                        class="btn btn-outline btn-sm flex-grow-1">
+                                    <i class="fas fa-calendar-plus me-1"></i>ICS
+                                </button>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Register Form -->
+                        <form method="post" action="{% url 'quick_register' event.id %}"
+                            onsubmit="return confirm('Бул иш-чарага катталууну каалайсызбы?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-block btn-lg">
+                                <i class="fas fa-pen me-2"></i>
+                                <span>Катталуу</span>
+                                <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                        </form>
+                        
+                        <!-- Quick register benefits -->
+                        <div class="benefits-list">
+                            <p><i class="fas fa-gift text-success me-2"></i>Катталуудан кийин:</p>
+                            <ul>
+                                <li><i class="fas fa-bell text-primary"></i> Эскертүүлөр аласыз</li>
+                                <li><i class="fas fa-star text-warning"></i> Упайлар топтойсуз</li>
+                                <li><i class="fas fa-users text-info"></i> Катышуучулар менен таанышасыз</li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Countdown Timer (for upcoming events) -->
+                        {% if not archived and event.date|date:"U" > now|date:"U" %}
+                        <div class="countdown-wrapper">
+                            <div class="countdown-title">
+                                <i class="fas fa-hourglass-half"></i>
+                                <span>Иш-чарага калган убакыт:</span>
+                            </div>
+                            <div class="countdown-timer"
+                                data-date="{{ event.date|date:'Y-m-d H:i:s' }}">
+                                <div class="countdown-item">
+                                    <div class="countdown-value days">0</div>
+                                    <small>күн</small>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value hours">0</div>
+                                    <small>саат</small>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value minutes">0</div>
+                                    <small>мүн</small>
+                                </div>
+                                <div class="countdown-item">
+                                    <div class="countdown-value seconds">0</div>
+                                    <small>сек</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <!-- Share & Actions Card -->
+                <div class="sidebar-card slide-up" style="animation-delay: 0.2s;">
+                    <h5 class="sidebar-title">
+                        <i class="fas fa-share-alt"></i>
+                        Баарлашуу
+                    </h5>
+
+                    <!-- Share Buttons -->
+                    <div class="share-buttons">
+                        <button onclick="shareEvent()" class="btn btn-outline share-btn">
+                            <i class="fas fa-share-alt me-2"></i>
+                            <span>Бөлүшүү</span>
+                        </button>
+
+                        <a href="{% url 'event_list' %}" class="btn btn-outline share-btn">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            <span>Иш-чараларга кайтуу</span>
+                        </a>
+
+                        <a href="{% url 'home' %}" class="btn btn-outline share-btn">
+                            <i class="fas fa-home me-2"></i>
+                            <span>Башкы бетке кайтуу</span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Info -->
+                    <div class="quick-info">
+                        <p>
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Эскертүү:</strong> Иш-чара башталардан 30 мүнөт мурда келиңиз.
+                        </p>
+                        <p>
+                            <i class="fas fa-question-circle"></i>
+                            Суроолоруңуз болсо, уюштуруучулар менен байланышыңыз.
+                        </p>
+                        <hr>
+                        <p class="mb-0 text-center">
+                            <i class="fas fa-shield-alt"></i>
+                            Бул иш-чара университет тарабынан уюштурулган
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Countdown Timer Script -->
+<script>
+    // Share Event Function
+    function shareEvent() {
+        const eventTitle = '{{ event.title|escapejs }}';
+        const eventUrl = window.location.href;
+
+        if (navigator.share) {
+            navigator.share({
+                title: eventTitle,
+                text: 'Бул иш-чарага катталыңыз:',
+                url: eventUrl,
+            })
+                .then(() => console.log('Share successful'))
+                .catch((error) => console.log('Error sharing:', error));
+        } else {
+            // Fallback: Copy to clipboard
+            navigator.clipboard.writeText(eventUrl).then(() => {
+                alert('Шилтеме буферге көчүрүлдү!');
+            }).catch(() => {
+                prompt('Шилтемени көчүрүңүз:', eventUrl);
+            });
+        }
+    }
+
+    // Countdown timer
+    document.addEventListener('DOMContentLoaded', function () {
+        const timerElement = document.querySelector('.countdown-timer');
+        if (timerElement) {
+            const eventDateStr = timerElement.dataset.date;
+            const eventDate = new Date(eventDateStr.replace(' ', 'T'));
+
+            function updateCountdown() {
+                const now = new Date();
+                const diff = eventDate - now;
+
+                if (diff <= 0) {
+                    timerElement.innerHTML = '<div class="alert alert-info py-2 mb-0">Иш-чара башталды!</div>';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const daysEl = document.querySelector('.countdown-value.days');
+                const hoursEl = document.querySelector('.countdown-value.hours');
+                const minutesEl = document.querySelector('.countdown-value.minutes');
+                const secondsEl = document.querySelector('.countdown-value.seconds');
+
+                if (daysEl) daysEl.textContent = days;
+                if (hoursEl) hoursEl.textContent = hours;
+                if (minutesEl) minutesEl.textContent = minutes;
+                if (secondsEl) secondsEl.textContent = seconds;
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+    });
+
+    // Add to Google Calendar
+    function addToGoogleCalendar(title, dateStr, location) {
+        const date = new Date(dateStr.replace(' ', 'T'));
+        const endDate = new Date(date.getTime() + (2 * 60 * 60 * 1000)); // +2 hours
+
+        const formatDate = (d) => {
+            return d.toISOString().replace(/-|:|\.\d+/g, '');
+        };
+
+        const start = formatDate(date);
+        const end = formatDate(endDate);
+
+        const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${start}/${end}&details=${encodeURIComponent('Иш-чара: ' + title)}&location=${encodeURIComponent(location)}`;
+
+        window.open(url, '_blank');
+    }
+
+    // Download ICS file
+    function downloadIcsFile(title, dateStr, location, description) {
+        const date = new Date(dateStr.replace(' ', 'T'));
+        const endDate = new Date(date.getTime() + (2 * 60 * 60 * 1000)); // +2 hours
+
+        const formatDate = (d) => {
+            return d.toISOString().replace(/-|:|\.\d+/g, '');
+        };
+
+        const start = formatDate(date);
+        const end = formatDate(endDate);
+        const now = formatDate(new Date());
+
+        const icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Event OshSU//EN
+BEGIN:VEVENT
+UID:${new Date().getTime()}@eventoshsu.com
+DTSTAMP:${now}
+DTSTART:${start}
+DTEND:${end}
+SUMMARY:${title}
+LOCATION:${location}
+DESCRIPTION:${description || 'Иш-чара'}
+END:VEVENT
+END:VCALENDAR`;
+
+        const blob = new Blob([icsContent], { type: 'text/calendar' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title.replace(/[^a-z0-9]/gi, '_')}.ics`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+</script>
+{% endblock %}
